@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}LPWAN Comparison{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>LPWAN Comparison</h1>
+    <p>Part B &middot; procedure steps 11&ndash;14 &middot; every number is computed by <code>link_budget_compare.py</code> &middot; assumptions in <code>assumptions.md</code></p>
+  </div>
+</div>
+
+<section class="grid">
+  <article class="card span-5 card-flex">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Scenario</h2>
+        <div class="card-sub">Farm soil-moisture / temperature monitoring (step 11)</div>
+      </div>
+    </div>
+    <div id="scenario" class="scenario-grid">
+      {% for i in range(6) %}<div class="fact"><div class="fact-label skeleton">loading</div><div class="fact-value skeleton">0000</div></div>{% endfor %}
+    </div>
+    <div id="constraints" class="constraints"></div>
+  </article>
+
+  <article class="card span-7">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Model controls and formulas</h2>
+        <div class="card-sub">Change an assumption and every table and chart updates</div>
+      </div>
+    </div>
+    <div class="control">
+      <div class="control-row">
+        <label for="n-slider">Path-loss exponent <em>n</em> <span class="faint" style="font-weight:500">(Lab Task 6)</span></label>
+        <span id="n-value" class="n-value">{{ "%.1f"|format(baseline_n) }}</span>
+      </div>
+      <input id="n-slider" type="range" min="{{ slider_min }}" max="{{ slider_max }}" step="0.1" value="{{ baseline_n }}" aria-describedby="n-scale">
+      {% set base_pct = (baseline_n - slider_min) / (slider_max - slider_min) * 100 %}
+      <div id="n-scale" class="range-scale">
+        <span class="rs-start">{{ slider_min }}<br><span class="faint">near line-of-sight</span></span>
+        <span class="rs-mid" style="left: {{ '%.2f'|format(base_pct) }}%">{{ baseline_n }}<br><span class="faint">open rural (brief)</span></span>
+        <span class="rs-end">{{ slider_max }}<br><span class="faint">dense clutter</span></span>
+      </div>
+    </div>
+    <div class="control">
+      <div class="control-row">
+        <label class="switch" for="redcap-toggle">
+          <input id="redcap-toggle" type="checkbox">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Include 5G RedCap <span class="faint" style="font-weight:500">(Lab Task 5, representative values)</span></span>
+        </label>
+        <button id="reset" class="btn" type="button">Reset to brief</button>
+      </div>
+    </div>
+    <div class="control formulas">
+      <div class="formula"><span class="f-label">Coupling loss</span><span>MCL = P<sub>tx</sub> &minus; receiver sensitivity</span></div>
+      <div class="formula"><span class="f-label">Path loss</span><span id="pl-formula">PL(d) = PL(d<sub>0</sub>) + 10 &middot; n &middot; log<sub>10</sub>(d / d<sub>0</sub>)</span></div>
+      <div class="formula"><span class="f-label">Margin</span><span>margin = MCL &minus; PL(d)</span></div>
+      <div class="formula"><span class="f-label">Battery</span><span>years = capacity / (mAh per cycle &times; reports per year)</span></div>
+    </div>
+  </article>
+</section>
+
+<section class="grid">
+  <article class="card span-12">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Results</h2>
+        <div id="results-sub" class="card-sub">Link budget at the maximum distance and estimated battery life</div>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height:none">
+      <table class="results">
+        <thead>
+          <tr>
+            <th>Technology</th><th class="num">P<sub>tx</sub><br>(dBm)</th><th class="num">Sensitivity<br>(dBm)</th>
+            <th class="num">MCL<br>(dB)</th><th class="num">Path loss<br>(dB)</th><th class="num">Margin<br>(dB)</th>
+            <th class="num">Max range<br>(km)</th><th class="num">Use<br>(mAh/yr)</th><th class="num">Battery<br>(years)</th>
+            <th>Link</th><th>Battery &ge; 5 y</th><th>Overall</th>
+          </tr>
+        </thead>
+        <tbody id="results-rows">
+          <tr><td colspan="12" class="empty"><span class="spinner"></span>Calculating...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="grid">
+  <article class="card span-6">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Coverage margin</h2>
+        <div id="margin-sub" class="card-sub">MCL minus path loss at 8 km; positive means the link closes</div>
+      </div>
+    </div>
+    <div class="chart-box sm"><canvas id="margin-chart" role="img" aria-label="Coverage margin per technology"></canvas></div>
+  </article>
+  <article class="card span-6">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Estimated battery life</h2>
+        <div class="card-sub">19,000 mAh; dashed line is the 5-year target; no self-discharge</div>
+      </div>
+    </div>
+    <div class="chart-box sm"><canvas id="battery-chart" role="img" aria-label="Battery life per technology"></canvas></div>
+  </article>
+</section>
+
+<section class="grid">
+  <article class="card span-12">
+    <div class="reco-head">
+      <span class="badge ok" style="font-size:12.5px;padding:4px 10px">Recommendation</span>
+      <h2 id="reco-title" class="reco-title">-</h2>
+    </div>
+    <p id="reco-text" class="reco-text"></p>
+    <div class="table-wrap" style="max-height:none">
+      <table class="matrix">
+        <thead id="matrix-head"></thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </div>
+    <p class="footnote">The six decision axes of Section 4.3, judged for this scenario. A cross on any axis rules a technology out.</p>
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lpwan.js') }}"></script>
+{% endblock %}

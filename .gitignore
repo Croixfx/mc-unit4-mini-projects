@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Scratch output (final evidence lives in evidence/ and IS committed)
+*.tmp
+tmp/
+
+# Lecturer's reference PDFs: course material, kept locally and in the zip only
+docs/reference/*.pdf
+
+# Local secrets (none expected, but never commit them)
+.env

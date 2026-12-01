@@ -1,0 +1,22 @@
+LAB TASKS 2-3 - QoS experiments on a private Mosquitto instance, port 1884
+Run: 2026-12-01 17:02:05, 10 trials per case
+
+LAB TASK 2A - sensor_publisher.py hard-killed right after logging a reading
+| QoS | final reading received |
+| --- | ---------------------: |
+| 0   | 10/10 |
+| 1   | 10/10 |
+| 2   | 10/10 |
+
+LAB TASK 2B - minimal client: publish(), then crash after the given delay
+| QoS | crash immediately | crash after 50 ms |
+| --- | ----------------: | ----------------: |
+| 0   | 3/10 | 10/10 |
+| 1   | 4/10 | 10/10 |
+| 2   | 0/10 | 10/10 |
+
+LAB TASK 3 - broker killed 5 s into a 40-reading run (0.5 s interval), back after 3 s
+| QoS | published | received | lost | deliveries incl. duplicates |
+| --- | --------: | -------: | ---: | --------------------------: |
+| 0   | 40 | 34 | 6 | 34 |
+| 1   | 40 | 40 | 0 | 40 |

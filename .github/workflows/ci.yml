@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (unit + MQTT end-to-end)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install and start Mosquitto (localhost:1883)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mosquitto
+          sudo systemctl start mosquitto
+          timeout 10 bash -c 'until nc -z localhost 1883; do sleep 0.5; done'
+
+      - name: Run all tests, including the end-to-end MQTT test
+        env:
+          RUN_MQTT_INTEGRATION: "1"
+        run: pytest -v
+
+      - name: Part B command line (all options, no files written)
+        run: python part_b_link_budget/link_budget_compare.py --redcap --sweep --no-save

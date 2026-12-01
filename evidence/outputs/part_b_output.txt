@@ -1,0 +1,73 @@
+==============================================================================
+MINI PROJECT 4.1 - PART B: LPWAN LINK-BUDGET AND BATTERY-LIFE COMPARISON
+==============================================================================
+Scenario : 200 sensors, 25 km2 farm, 12-byte reading every 30 min, max distance 8 km
+Battery  : 3.6 V, 19,000 mAh primary lithium, target 5 years (17,520 reports/year)
+Context  : cellular coverage nearby = NO, avoid per-device fees = yes
+Path loss: PL(d) = 91.5 + 10 x n x log10(d / 1 km), n = 3.5 (open rural)
+LoRa SF12: PHY payload 25 B (12 B + 13 B LoRaWAN overhead), BW 125 kHz, CR 4/5, 8-symbol preamble, CRC on, LDRO on -> time on air 1482.8 ms
+
+Assumed radio and energy parameters (sources: part_b_link_budget/assumptions.md)
+| Technology   | Tx (dBm) | Sens. (dBm) | Active (mA) | Active (s) | Sleep (uA) |
+| ------------ | -------: | ----------: | ----------: | ---------: | ---------: |
+| NB-IoT       |       23 |        -129 |         220 |      2.000 |        2.7 |
+| LTE-M (CE-B) |       23 |        -125 |         250 |      3.000 |        2.7 |
+| LoRaWAN SF12 |       14 |        -137 |          45 |      1.483 |        1.6 |
+| 5G RedCap    |       23 |        -117 |         300 |      2.000 |          5 |
+
+1) COVERAGE at 8 km (path loss 123.1 dB)
+| Technology   | MCL (dB) | Path loss (dB) | Margin (dB) | Max range (km) | Link closes |
+| ------------ | -------: | -------------: | ----------: | -------------: | ----------- |
+| NB-IoT       |    152.0 |          123.1 |       +28.9 |           53.5 | yes         |
+| LTE-M (CE-B) |    148.0 |          123.1 |       +24.9 |           41.1 | yes         |
+| LoRaWAN SF12 |    151.0 |          123.1 |       +27.9 |           50.1 | yes         |
+| 5G RedCap    |    140.0 |          123.1 |       +16.9 |           24.3 | yes         |
+
+2) BATTERY LIFE
+| Technology   | mAh/cycle | mAh/year | Years | >= 5 y |
+| ------------ | --------: | -------: | ----: | ------ |
+| NB-IoT       |   0.12357 |    2,165 |   8.8 | yes    |
+| LTE-M (CE-B) |   0.20968 |    3,674 |   5.2 | yes    |
+| LoRaWAN SF12 |   0.01933 |      339 |  56.1 | yes    |
+| 5G RedCap    |   0.16916 |    2,964 |   6.4 | yes    |
+   Note: estimates ignore battery self-discharge and derating. Any value far above
+   ~15-20 years means the battery's shelf life, not the radio, sets the real limit.
+
+3) LoRaWAN FEASIBILITY CHECKS (SF12, EU868)
+   Duty cycle per device : 0.082 %  (limit 1 %) -> OK
+   Payload               : 12 B  (max 51 B at SF12/DR0) -> OK
+   Channel load (ALOHA)  : G = 0.0206 per channel over 8 channels -> ~96.0 % of uplinks collision-free
+
+4) REQUIREMENT CHECK (numbers + Section 4.3 decision axes)
+| Technology   | Margin > 0 | Battery >= 5 y | Network exists | No per-device fee | Infrastructure      | Overall |
+| ------------ | ---------- | -------------- | -------------- | ----------------- | ------------------- | ------- |
+| NB-IoT       | yes        | yes            | NO             | NO                | carrier-owned       | fail    |
+| LTE-M (CE-B) | yes        | yes            | NO             | NO                | carrier-owned       | fail    |
+| LoRaWAN SF12 | yes        | yes            | yes            | yes               | self-owned gateways | PASS    |
+| 5G RedCap    | yes        | yes            | NO             | NO                | carrier-owned       | fail    |
+   'Network exists': cellular options need an operator base station within range;
+   the brief states there is no cellular coverage nearby, so their link budget
+   assumes infrastructure that is not there. LoRaWAN gateways can be self-installed.
+
+RECOMMENDATION: LoRaWAN SF12 (meets every numeric and qualitative requirement)
+
+5) SENSITIVITY TO THE PATH-LOSS EXPONENT n (Lab Task 6)
+| n   | PL @ 8 km (dB) | NB-IoT margin | LTE-M (CE-B) margin | LoRaWAN SF12 margin | 5G RedCap margin |
+| --- | -------------: | ------------: | ------------------: | ------------------: | ---------------: |
+| 2.5 |          114.1 |         +37.9 |               +33.9 |               +36.9 |            +25.9 |
+| 3.0 |          118.6 |         +33.4 |               +29.4 |               +32.4 |            +21.4 |
+| 3.5 |          123.1 |         +28.9 |               +24.9 |               +27.9 |            +16.9 |
+| 4.0 |          127.6 |         +24.4 |               +20.4 |               +23.4 |            +12.4 |
+
+   Max range (km) where margin = 0:
+| n   | NB-IoT | LTE-M (CE-B) | LoRaWAN SF12 | 5G RedCap |
+| --- | -----: | -----------: | -----------: | --------: |
+| 2.5 |  263.0 |        182.0 |        239.9 |      87.1 |
+| 3.0 |  103.9 |         76.4 |         96.2 |      41.4 |
+| 3.5 |   53.5 |         41.1 |         50.1 |      24.3 |
+| 4.0 |   32.5 |         25.9 |         30.7 |      16.3 |
+   All technologies share the same path loss, so n shifts every margin by the same
+   amount: the ranking by margin never changes, only the absolute headroom does.
+
+RedCap values are representative assumptions (Lab Task 5), not given in the brief.
+

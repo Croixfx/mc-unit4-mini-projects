@@ -1,0 +1,57 @@
+
+===== dashboard_subscriber started 2026-12-01 16:38:56.743 =====
+2026-12-01 16:38:56.763 [dashboard] connected to localhost:1883 as 'line3-dashboard'
+2026-12-01 16:38:56.763 [dashboard] subscribed to factory/line3/temperature (QoS 1), factory/line3/status (QoS 1)
+2026-12-01 16:39:00.618 [dashboard] [LIVE]     STATUS      ONLINE   (topic factory/line3/status, QoS 1)
+2026-12-01 16:39:00.618 [dashboard] [LIVE]     TEMPERATURE 75.8 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:05.624 [dashboard] [LIVE]     TEMPERATURE 82.4 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:10.626 [dashboard] [LIVE]     TEMPERATURE 67.5 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:15.627 [dashboard] [LIVE]     TEMPERATURE 62.7 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:20.628 [dashboard] [LIVE]     TEMPERATURE 80.6 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:25.630 [dashboard] [LIVE]     TEMPERATURE 61.7 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:30.631 [dashboard] [LIVE]     TEMPERATURE 65.5 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:35.632 [dashboard] [LIVE]     TEMPERATURE 81.5 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:40.633 [dashboard] [LIVE]     TEMPERATURE 88.3 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:45.635 [dashboard] [LIVE]     TEMPERATURE 75.6 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:50.637 [dashboard] [LIVE]     TEMPERATURE 80.0 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:39:55.637 [dashboard] [LIVE]     TEMPERATURE 81.2 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:00.641 [dashboard] [LIVE]     TEMPERATURE 79.1 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:05.643 [dashboard] [LIVE]     TEMPERATURE 67.3 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:10.645 [dashboard] [LIVE]     TEMPERATURE 63.0 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:15.647 [dashboard] [LIVE]     TEMPERATURE 87.1 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:20.649 [dashboard] [LIVE]     TEMPERATURE 63.4 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:25.652 [dashboard] [LIVE]     TEMPERATURE 87.6 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:30.653 [dashboard] [LIVE]     TEMPERATURE 67.8 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:35.655 [dashboard] [LIVE]     TEMPERATURE 68.0 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:40.657 [dashboard] [LIVE]     TEMPERATURE 79.1 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:45.662 [dashboard] [LIVE]     TEMPERATURE 70.5 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:50.663 [dashboard] [LIVE]     TEMPERATURE 67.4 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:40:55.664 [dashboard] [LIVE]     TEMPERATURE 73.8 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:00.667 [dashboard] [LIVE]     TEMPERATURE 75.3 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:05.670 [dashboard] [LIVE]     TEMPERATURE 86.9 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:10.672 [dashboard] [LIVE]     TEMPERATURE 81.1 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:15.674 [dashboard] [LIVE]     TEMPERATURE 69.5 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:20.676 [dashboard] [LIVE]     TEMPERATURE 66.9 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:25.678 [dashboard] [LIVE]     TEMPERATURE 93.2 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:30.680 [dashboard] [LIVE]     TEMPERATURE 80.4 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:35.682 [dashboard] [LIVE]     TEMPERATURE 63.3 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:40.685 [dashboard] [LIVE]     TEMPERATURE 80.4 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:45.686 [dashboard] [LIVE]     TEMPERATURE 84.4 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:50.689 [dashboard] [LIVE]     TEMPERATURE 88.7 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:52.698 [dashboard] Ctrl+C received, disconnecting
+2026-12-01 16:41:52.698 [dashboard] disconnected: Normal disconnection
+
+===== dashboard_subscriber started 2026-12-01 16:41:56.365 =====
+2026-12-01 16:41:56.373 [dashboard] connected to localhost:1883 as 'line3-dashboard'
+2026-12-01 16:41:56.373 [dashboard] subscribed to factory/line3/temperature (QoS 1), factory/line3/status (QoS 1)
+2026-12-01 16:41:56.373 [dashboard] [RETAINED] TEMPERATURE 84.0 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:41:56.373 [dashboard] [RETAINED] STATUS      ONLINE   (topic factory/line3/status, QoS 1)
+2026-12-01 16:42:00.693 [dashboard] [LIVE]     TEMPERATURE 94.9 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:42:05.695 [dashboard] [LIVE]     TEMPERATURE 90.0 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:42:10.696 [dashboard] [LIVE]     TEMPERATURE 64.4 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:42:10.702 [dashboard] [LIVE]     STATUS      OFFLINE   (topic factory/line3/status, QoS 1)
+2026-12-01 16:42:33.709 [dashboard] [LIVE]     STATUS      ONLINE   (topic factory/line3/status, QoS 1)
+2026-12-01 16:42:33.709 [dashboard] [LIVE]     TEMPERATURE 64.2 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:42:38.710 [dashboard] [LIVE]     TEMPERATURE 76.9 C   (topic factory/line3/temperature, QoS 1)
+2026-12-01 16:43:04.936 [dashboard] Ctrl+C received, disconnecting
+2026-12-01 16:43:04.936 [dashboard] disconnected: Normal disconnection

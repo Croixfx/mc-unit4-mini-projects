@@ -1,0 +1,6 @@
+# Direct dependencies, pinned to the versions tested on Python 3.12 (Windows 11 and CI on Ubuntu).
+paho-mqtt==2.2.0     # Part A: MQTT client
+numpy==2.5.5         # Part B: link-budget and battery calculations
+matplotlib==3.11.2   # Part B: charts for the report and slides
+flask==3.1.3         # optional web dashboard (part_a_mqtt/web_dashboard)
+pytest==9.2.0        # tests

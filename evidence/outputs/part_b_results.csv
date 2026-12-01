@@ -1,0 +1,5 @@
+technology,tx_power_dbm,sensitivity_dbm,mcl_db,path_loss_db,margin_db,max_range_km,active_current_ma,active_time_s,sleep_current_ua,mah_per_cycle,mah_per_year,battery_years,meets_coverage,meets_battery,infrastructure,per_device_fee
+NB-IoT,23,-129,152,123.11,28.89,53.53,220,2.0,2.7,0.123571,2165.0,8.78,True,True,carrier-owned,True
+LTE-M (CE-B),23,-125,148,123.11,24.89,41.14,250,3.0,2.7,0.209681,3673.6,5.17,True,True,carrier-owned,True
+LoRaWAN SF12,14,-137,151,123.11,27.89,50.12,45,1.4828,1.6,0.019334,338.7,56.09,True,True,self-owned gateways,False
+5G RedCap,23,-117,140,123.11,16.89,24.31,300,2.0,5.0,0.169164,2963.8,6.41,True,True,carrier-owned,True
