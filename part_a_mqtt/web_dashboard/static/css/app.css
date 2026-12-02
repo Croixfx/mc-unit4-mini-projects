@@ -496,3 +496,14 @@ table.fit td:first-child, table.fit th:first-child { text-align: left; }
   .form { grid-template-columns: 1fr; }
   .tabs { flex-wrap: wrap; }
 }
+
+/* ---------- auto tour switch (LPWAN and Selector pages) ---------- */
+.tour { flex-basis: 100%; display: flex; align-items: center; gap: 18px; min-height: 30px; }
+.tour-status { flex: 1; min-width: 0; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.tour-status[hidden] { display: none; }
+.tour-step { font-weight: 700; color: var(--accent); margin-right: 6px; }
+.tour-progress { height: 3px; margin-top: 5px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.tour-progress span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.tour-progress span.run { animation: tourFill var(--tour-ms, 12s) linear forwards; }
+@keyframes tourFill { to { transform: scaleX(1); } }
+@media (max-width: 760px) { .tour { flex-wrap: wrap; } }

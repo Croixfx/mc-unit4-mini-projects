@@ -210,4 +210,22 @@
   } else {
     loadPreset(params.has("preset") ? params.get("preset") : 0);
   }
+
+  // ---------- auto tour (optional, off by default) ----------
+  // Steps through the built-in scenarios with default weights; the caption names the winner
+  // and whether it matches the Unit 4 answer.
+  const presetCount = $("preset").options.length - 1; // last option is "Custom scenario"
+  MP.tour({
+    key: "selector",
+    count: presetCount,
+    run: async (i) => {
+      const d = await loadPreset(i);
+      if (!d) return null;
+      const top = d.results[0];
+      const verdict = d.scenario.expected
+        ? (d.match ? ' <span class="badge ok">MATCHES UNIT 4</span>' : ' <span class="badge warn">DIFFERS FROM UNIT 4</span>')
+        : ' <span class="faint">(new case, no Unit 4 answer)</span>';
+      return `${escapeHtml(presetName)} &rarr; <strong>${escapeHtml(top.tech)}</strong> (${fmtNum(top.score, 1)})${verdict}`;
+    },
+  });
 })();

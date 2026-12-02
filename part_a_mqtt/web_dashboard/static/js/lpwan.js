@@ -169,11 +169,13 @@
     try {
       const r = await fetch(`/api/lpwan?${query}`);
       const d = await r.json();
-      if (id !== requestId) return; // a newer slider position is already on its way
+      if (id !== requestId) return null; // a newer slider position is already on its way
       if (!r.ok) throw new Error(d.error || r.statusText);
       render(d);
+      return d;
     } catch (e) {
       MP.toast({ kind: "bad", title: "Could not calculate", text: String(e.message || e), timeout: 6000 });
+      return null;
     } finally {
       if (id === requestId) document.querySelectorAll(".card").forEach((c) => c.classList.remove("updating"));
     }
@@ -197,4 +199,33 @@
   setInterval(pollBroker, 5000);
 
   load();
+
+  // ---------- auto tour (optional, off by default) ----------
+  // Walks the Lab Task 6 sweep from open line-of-sight to dense clutter, then adds 5G RedCap,
+  // then returns to the brief. Captions are built from the server's numbers for each step.
+  const TERRAIN = { "2.5": "near line-of-sight", "3.0": "light obstruction", "3.5": "open rural, the brief", "4.0": "dense clutter" };
+  const TOUR = [
+    { n: 2.5, redcap: false }, { n: 3.0, redcap: false }, { n: 3.5, redcap: false },
+    { n: 4.0, redcap: false }, { n: 4.0, redcap: true }, { n: baseline, redcap: false },
+  ];
+  MP.tour({
+    key: "lpwan",
+    count: TOUR.length,
+    run: async (i) => {
+      const t = TOUR[i];
+      slider.value = t.n;
+      redcap.checked = t.redcap;
+      const d = await load();
+      if (!d) return null;
+      const n = fmtNum(t.n, 1);
+      const terrain = TERRAIN[Number(t.n).toFixed(1)] || "";
+      const weakest = d.technologies.reduce((a, b) => (b.margin_db < a.margin_db ? b : a));
+      const failing = d.technologies.filter((x) => !x.checks.margin).map((x) => escapeHtml(x.name));
+      const links = failing.length ? `${failing.join(", ")} lose the link` :
+        `every link still closes (tightest: ${escapeHtml(weakest.name)} ${weakest.margin_db >= 0 ? "+" : ""}${fmtNum(weakest.margin_db)} dB)`;
+      const reco = d.recommended.length ? `Pick: <strong>${d.recommended.map(escapeHtml).join(", ")}</strong>` : "No technology passes";
+      const extra = t.redcap ? "5G RedCap added. " : (i === TOUR.length - 1 ? "Back to the brief. " : "");
+      return `${extra}n = ${n}${terrain ? ` (${terrain})` : ""}: path loss ${fmtNum(d.model.path_loss_db, 1)} dB, ${links}. ${reco}.`;
+    },
+  });
 })();

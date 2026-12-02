@@ -6,6 +6,7 @@
     <h1>LPWAN Comparison</h1>
     <p>Part B &middot; procedure steps 11&ndash;14 &middot; every number is computed by <code>link_budget_compare.py</code> &middot; assumptions in <code>assumptions.md</code></p>
   </div>
+  <div id="tour" class="tour"></div>
 </div>
 
 <section class="grid">
@@ -126,5 +127,6 @@
 </section>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/tour.js') }}"></script>
 <script src="{{ url_for('static', filename='js/lpwan.js') }}"></script>
 {% endblock %}

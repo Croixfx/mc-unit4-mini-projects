@@ -6,6 +6,7 @@
     <h1>Technology Selector</h1>
     <p>Mini Project 4.2 &middot; the six decision axes of Section 4.3 &middot; every score is computed by <code>iot_selector.py</code> &middot; method in <code>METHODOLOGY.md</code></p>
   </div>
+  <div id="tour" class="tour"></div>
 </div>
 
 <section class="grid">
@@ -135,5 +136,6 @@
 {% endblock %}
 {% block scripts %}
 <script>window.SELECTOR_LABELS = {{ labels | tojson }}; window.SELECTOR_AXES = {{ axes | tojson }};</script>
+<script src="{{ url_for('static', filename='js/tour.js') }}"></script>
 <script src="{{ url_for('static', filename='js/selector.js') }}"></script>
 {% endblock %}

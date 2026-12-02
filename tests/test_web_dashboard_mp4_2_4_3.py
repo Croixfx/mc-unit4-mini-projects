@@ -208,3 +208,11 @@ def test_plant_events_stream_starts_with_snapshot(client):
     text = first.decode() if isinstance(first, bytes) else first
     assert "event: plant" in text and '"initial":true' in text
     r.close()
+
+
+@pytest.mark.parametrize("path", ["/lpwan", "/selector"])
+def test_calculator_pages_offer_the_auto_tour(client, path):
+    html = client.get(path).get_data(as_text=True)
+    assert 'id="tour"' in html
+    assert "js/tour.js" in html
+    assert client.get("/static/js/tour.js").status_code == 200
