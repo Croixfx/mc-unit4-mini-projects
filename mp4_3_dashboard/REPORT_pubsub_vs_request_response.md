@@ -6,11 +6,11 @@
 
 Three simulated sensors publish into one topic tree: `plant1/lineA/temperature`, `plant1/lineA/vibration` and `plant1/lineB/temperature`. Each sensor is an independent process with its own interval (3, 4 and 5 s), and each publishes at QoS 1. One aggregator subscribes once, to `plant1/#`. It timestamps every message into `readings.csv` and prints the latest value per topic every 15 s. It also raises per-topic alerts against thresholds that differ by measurement: 90 °C for temperature, 7.1 mm/s for vibration and 85 % for humidity. We chose `#` over `plant1/+/+` so that the same single subscription also receives each sensor's status topic, one level deeper (`.../temperature/status`).
 
-The recorded run (`evidence/mp4_3/`) demonstrates every required feature:
+The recorded run (logs in `evidence/mp4_3/`, screenshots in `evidence/screenshots/mp4_3_*.png`) demonstrates every required feature:
 
-- **New topic, no code change.** At 12:31:08 we started a fourth sensor, `plant1/lineB/humidity`. The aggregator logged `NEW TOPIC discovered` and included it in the next summary.
-- **Retained message.** The line A temperature sensor publishes retained readings and a retained `online` status. A subscriber that joined at 12:31:18 received exactly two messages within a millisecond, both flagged `[RETAINED]`. Everything after that was live.
-- **LWT.** We hard-killed the temperature sensor at 12:31:24.952. At 12:31:27.027 the broker published its Last Will, and the aggregator logged `STATUS … -> OFFLINE`. The dead sensor sent nothing.
+- **New topic, no code change.** At 13:45:31 we started a fourth sensor, `plant1/lineB/humidity`. One second later the aggregator logged `NEW TOPIC discovered` and included it in the next summary.
+- **Retained message.** The line A temperature sensor publishes retained readings and a retained `online` status. A subscriber that joined at 13:45:45.728 received exactly two messages within two milliseconds, both flagged `[RETAINED]`. Everything after that was live.
+- **LWT.** We hard-killed the temperature sensor right after its last reading at 13:45:52.109. At 13:45:52.822 the broker published its Last Will, and the aggregator logged `STATUS … -> OFFLINE`. The dead sensor sent nothing.
 - **Independent alerting.** Temperature and vibration each raised and cleared their own alerts, without affecting each other.
 
 ## Decoupling: who needs to know whom

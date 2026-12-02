@@ -4,6 +4,21 @@
 
 **CE80762 Mobile Communications, Unit 4 · Group 3 · UR-CST**
 
+## Team — Group 3
+
+| Name | Role |
+|---|---|
+| Lucide Pascale ISINGIZWE MPUHWE | Group Leader |
+| Fabrice NDAYISABA | Technical Implementation Lead |
+| Jean de la Croix NIYONKURU | Technical Implementation Lead |
+| Fortunee SHIMWAMUBYEYI | Project presentation |
+| Lorraine MWIZA NDONGOZI | Unit 4 presentation |
+| Moise HABIMANA | Member |
+| Joseph MUGISHA | Member |
+| Pacifique CYUZUZO | Member |
+
+## Projects
+
 | # | Project | Result | Write-up |
 |---|---|---|---|
 | 4.1 | MQTT pub/sub + LPWAN link budget | LoRaWAN (SF12) | [Report](docs/report.md) |
@@ -24,10 +39,6 @@
 
 - **Owner:** Jean de la Croix NIYONKURU (jeanniyonkuru29@gmail.com)
 - **Contributor:** Fabrice NDAYISABA ([@EngineerFabrice](https://github.com/EngineerFabrice))
-
-**Group 3:** Lucide Pascale ISINGIZWE MPUHWE · Fabrice NDAYISABA · Jean de la Croix NIYONKURU ·
-Fortunee SHIMWAMUBYEYI · Lorraine MWIZA NDONGOZI · Moise HABIMANA · Joseph MUGISHA ·
-Pacifique CYUZUZO
 
 ## Quick start (Windows, PowerShell)
 
@@ -124,6 +135,7 @@ No broker needed.
 
 ```powershell
 python mp4_2_selector/iot_selector.py --all                    # 4 Section 4.3 scenarios + ours
+python mp4_2_selector/iot_selector.py --all --only water --only container   # just some scenarios
 python mp4_2_selector/iot_selector.py --all --markdown mp4_2_selector/results.md
 python mp4_2_selector/iot_selector.py --interactive            # enter a new scenario
 python mp4_2_selector/iot_selector.py --msg-bytes 12 --interval-s 1800 --coverage long_range_rural `
@@ -138,6 +150,12 @@ python mp4_2_selector/iot_selector.py --msg-bytes 12 --interval-s 1800 --coverag
 - **Validation:** all four Section 4.3 scenarios give the notes' top pick. The new Group 3 scenario
   (a Kigali e-moto taxi tracker) and a cross-check against the 4.1 farm (→ LoRaWAN) are also in
   [`results.md`](mp4_2_selector/results.md).
+
+![4.2 selector: smart water meter and shipping container](evidence/screenshots/mp4_2_selector_water_container.png)
+
+More runs: [factory + wearable](evidence/screenshots/mp4_2_selector_factory_wearable.png) ·
+[e-moto + 4.1 farm](evidence/screenshots/mp4_2_selector_emoto_farm.png) ·
+[custom scenario from options](evidence/screenshots/mp4_2_selector_custom_scenario.png)
 
 ## 4.3 — Multi-sensor MQTT monitoring
 
@@ -166,7 +184,20 @@ python mp4_3_dashboard/late_subscriber.py                                       
 | Retained message, late subscriber | `late_subscriber.log`: 2 `[RETAINED]`, then live |
 | LWT on a hard kill | `aggregator.log`: `-> OFFLINE` |
 | New topic, no code change | `aggregator.log`: `NEW TOPIC discovered` |
-| 500–800-word report | [Report](mp4_3_dashboard/REPORT_pubsub_vs_request_response.md) (about 750 words) |
+| 500–800-word report | [Report](mp4_3_dashboard/REPORT_pubsub_vs_request_response.md) (about 760 words) |
+
+**Aggregator:** a summary at 13:45:52.02, the sensor's last reading at 52.109, then the broker's
+LWT `OFFLINE` at 52.822. The next summary marks the sensor `offline`.
+
+![4.3 aggregator: LWT OFFLINE after the hard kill](evidence/screenshots/mp4_3_aggregator_lwt_offline.png)
+
+**Late subscriber:** exactly 2 `[RETAINED]` messages at once, then live messages only.
+
+![4.3 late subscriber: retained messages](evidence/screenshots/mp4_3_late_subscriber_retained.png)
+
+More: [aggregator picks up the new humidity topic](evidence/screenshots/mp4_3_aggregator_new_topic.png) ·
+[the killed sensor's window](evidence/screenshots/mp4_3_sensor_killed.png) ·
+[the new humidity sensor](evidence/screenshots/mp4_3_sensor_new_humidity.png)
 
 ## Web dashboard (optional extra, 4.1)
 
@@ -187,9 +218,14 @@ offline, because Chart.js is included in the repository.
 ## Tests and CI
 
 ```powershell
-pytest                                   # 81 tests, no broker needed
-$env:RUN_MQTT_INTEGRATION = "1"; pytest  # all 83, adding the 4.1 and 4.3 end-to-end tests
+pytest                                   # 82 tests, no broker needed
+$env:RUN_MQTT_INTEGRATION = "1"; pytest  # all 84, adding the 4.1 and 4.3 end-to-end tests
 ```
+
+![All tests passing against Mosquitto](evidence/screenshots/tests_full_suite.png)
+
+Per project: [4.2 selector tests](evidence/screenshots/tests_mp4_2_selector.png) ·
+[4.3 dashboard tests](evidence/screenshots/tests_mp4_3_dashboard.png)
 
 **GitHub Actions** (`.github/workflows/ci.yml`) runs on every push:
 - it installs Mosquitto on Ubuntu;

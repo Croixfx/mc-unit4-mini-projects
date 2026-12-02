@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -258,7 +259,11 @@ def print_ranking(s: Scenario, out=None) -> None:
     if s.expected:
         print(f"    Unit 4 answer: {s.expected}", file=out)
     for rank, r in enumerate(score(s), 1):
-        print(f" {rank}. {r.tech:<11}{r.score:6.1f}  {r.why}", file=out)
+        prefix = f" {rank}. {r.tech:<11}{r.score:6.1f}  "
+        lines = textwrap.wrap(r.why, width=90) or [""]
+        print(prefix + lines[0], file=out)
+        for line in lines[1:]:
+            print(" " * len(prefix) + line, file=out)
 
 
 def markdown(scenarios: list[Scenario]) -> str:
@@ -327,6 +332,8 @@ def main(argv: list[str] | None = None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--all", action="store_true", help="rank every built-in scenario")
     p.add_argument("--markdown", metavar="FILE", help="with --all: also write a Markdown results table")
+    p.add_argument("--only", action="append", default=[], metavar="TEXT",
+                   help="with --all: only scenarios whose name contains TEXT (repeatable)")
     p.add_argument("--interactive", action="store_true", help="enter a new scenario at prompts")
     g = p.add_argument_group("a new scenario from flags")
     g.add_argument("--name", default="Custom scenario")
@@ -343,7 +350,11 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
 
     if a.all:
-        for s in SCENARIOS:
+        chosen = [s for s in SCENARIOS
+                  if not a.only or any(t.lower() in s.name.lower() for t in a.only)]
+        if not chosen:
+            p.error(f"no scenario matches {a.only}")
+        for s in chosen:
             print_ranking(s)
         if a.markdown:
             Path(a.markdown).write_text(markdown(SCENARIOS), encoding="utf-8")

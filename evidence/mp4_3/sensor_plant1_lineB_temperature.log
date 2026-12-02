@@ -1,14 +1,30 @@
 
-===== sensor_plant1_lineB_temperature started 2026-12-02 12:30:49.207 =====
-2026-12-02 12:30:49.238 [sensor_plant1_lineB_temperature] connected to localhost:1883 (LWT off, retain off)
-2026-12-02 12:30:49.240 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 89.36
-2026-12-02 12:30:54.242 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 70.77
-2026-12-02 12:30:59.244 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 66.76
-2026-12-02 12:31:04.246 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 70.66
-2026-12-02 12:31:09.248 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 89.65
-2026-12-02 12:31:14.250 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 84.71
-2026-12-02 12:31:19.252 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 77.45
-2026-12-02 12:31:24.254 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 78.16
-2026-12-02 12:31:29.255 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 78.74
-2026-12-02 12:31:34.257 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 79.33
-2026-12-02 12:31:39.259 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 72.6
+===== sensor_plant1_lineB_temperature started 2026-12-02 13:45:12.167 =====
+2026-12-02 13:45:12.175 [sensor_plant1_lineB_temperature] connected to localhost:1883 (LWT off, retain off)
+2026-12-02 13:45:12.176 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 85.27
+2026-12-02 13:45:17.178 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 89.58
+2026-12-02 13:45:22.179 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 77.74
+2026-12-02 13:45:27.181 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 89.98
+2026-12-02 13:45:32.183 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 66.97
+2026-12-02 13:45:37.184 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 73.93
+2026-12-02 13:45:42.186 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 73.25
+2026-12-02 13:45:47.189 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 71.49
+2026-12-02 13:45:52.190 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 65.05
+2026-12-02 13:45:57.192 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 67.9
+2026-12-02 13:46:02.194 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 90.9
+2026-12-02 13:46:07.195 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 66.11
+2026-12-02 13:46:12.197 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 75.99
+2026-12-02 13:46:17.199 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 63.8
+2026-12-02 13:46:22.201 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 82.53
+2026-12-02 13:46:27.203 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 75.42
+2026-12-02 13:46:32.205 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 65.75
+2026-12-02 13:46:37.207 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 62.22
+2026-12-02 13:46:42.209 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 61.67
+2026-12-02 13:46:47.211 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 62.95
+2026-12-02 13:46:52.213 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 62.4
+2026-12-02 13:46:57.215 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 89.29
+2026-12-02 13:47:02.217 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 70.88
+2026-12-02 13:47:07.219 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 60.74
+2026-12-02 13:47:12.221 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 89.82
+2026-12-02 13:47:17.223 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 76.13
+2026-12-02 13:47:22.225 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 69.46

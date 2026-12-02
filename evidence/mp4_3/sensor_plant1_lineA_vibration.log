@@ -1,17 +1,37 @@
 
-===== sensor_plant1_lineA_vibration started 2026-12-02 12:30:48.144 =====
-2026-12-02 12:30:48.192 [sensor_plant1_lineA_vibration] connected to localhost:1883 (LWT off, retain off)
-2026-12-02 12:30:48.263 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.28
-2026-12-02 12:30:52.274 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.05
-2026-12-02 12:30:56.276 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.39
-2026-12-02 12:31:00.278 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.58
-2026-12-02 12:31:04.291 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.09
-2026-12-02 12:31:08.293 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.04
-2026-12-02 12:31:12.297 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.38
-2026-12-02 12:31:16.299 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.45
-2026-12-02 12:31:20.302 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.08
-2026-12-02 12:31:24.304 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.95
-2026-12-02 12:31:28.307 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.42
-2026-12-02 12:31:32.309 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.13
-2026-12-02 12:31:36.312 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 4.12
-2026-12-02 12:31:40.315 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.06
+===== sensor_plant1_lineA_vibration started 2026-12-02 13:45:11.067 =====
+2026-12-02 13:45:11.078 [sensor_plant1_lineA_vibration] connected to localhost:1883 (LWT off, retain off)
+2026-12-02 13:45:11.078 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 4.85
+2026-12-02 13:45:15.080 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.29
+2026-12-02 13:45:19.082 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.12
+2026-12-02 13:45:23.083 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.07
+2026-12-02 13:45:27.085 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 6.22
+2026-12-02 13:45:31.086 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.73
+2026-12-02 13:45:35.088 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.8
+2026-12-02 13:45:39.090 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 4.9
+2026-12-02 13:45:43.091 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.28
+2026-12-02 13:45:47.093 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.0
+2026-12-02 13:45:51.095 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 6.02
+2026-12-02 13:45:55.098 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.33
+2026-12-02 13:45:59.100 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.4
+2026-12-02 13:46:03.102 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.47
+2026-12-02 13:46:07.103 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 6.74
+2026-12-02 13:46:11.105 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.44
+2026-12-02 13:46:15.107 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.35
+2026-12-02 13:46:19.109 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.33
+2026-12-02 13:46:23.110 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.65
+2026-12-02 13:46:27.112 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.88
+2026-12-02 13:46:31.114 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.48
+2026-12-02 13:46:35.116 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 6.49
+2026-12-02 13:46:39.118 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 4.35
+2026-12-02 13:46:43.120 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.72
+2026-12-02 13:46:47.122 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 4.8
+2026-12-02 13:46:51.124 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.07
+2026-12-02 13:46:55.126 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 6.03
+2026-12-02 13:46:59.128 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.89
+2026-12-02 13:47:03.131 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.98
+2026-12-02 13:47:07.133 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.74
+2026-12-02 13:47:11.135 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.26
+2026-12-02 13:47:15.138 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.93
+2026-12-02 13:47:19.141 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.54
+2026-12-02 13:47:23.143 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.75

@@ -97,6 +97,12 @@ def test_cli_custom_scenario(capsys):
     assert "LoRaWAN" in first
 
 
+def test_cli_only_filters_scenarios(capsys):
+    assert sel.main(["--all", "--only", "water", "--only", "WEARABLE"]) == 0
+    titles = [l for l in capsys.readouterr().out.splitlines() if l.startswith("===")]
+    assert len(titles) == 2 and "water meter" in titles[0] and "Wearable" in titles[1]
+
+
 def test_markdown_has_summary_row_per_scenario():
     md = sel.markdown(sel.SCENARIOS)
     assert md.count("| yes |") == 5          # 4 Section 4.3 scenarios + the MP 4.1 check
