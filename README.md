@@ -226,6 +226,13 @@ from one browser window (`http://localhost:5000/selector` and `/plant`):
   threshold, ALERT/CLEAR, sensor status from the LWT, and a summary table. A small calculator
   compares S × C polling flows with S + C MQTT connections. Run it alongside
   `.\scripts\run_mp4_3_demo.ps1`.
+- **Demo controls (Live Monitor and Plant Monitor):** buttons that start each sensor script,
+  stop it cleanly (Ctrl+C, DISCONNECT, no Last Will) or kill it (no DISCONNECT, the broker
+  publishes the Last Will), with LWT / retain / QoS switches and a *Clear retained* button.
+  Only the computer running the dashboard can use them, and sensors started this way log to a
+  temporary folder, never to `evidence/`.
+- **Auto tour (LPWAN Comparison and Tech Selector):** an optional switch that steps the page
+  through the Lab Task 6 sweep or the six scenarios, one step every 30 s.
 
 ![4.2 Tech Selector: shipping container scenario](evidence/screenshots/dashboard_tech_selector.png)
 
@@ -236,8 +243,8 @@ More: [Plant Monitor while all four sensors run](evidence/screenshots/dashboard_
 ## Tests and CI
 
 ```powershell
-pytest                                   # 115 tests, no broker needed
-$env:RUN_MQTT_INTEGRATION = "1"; pytest  # all 117, adding the 4.1 and 4.3 end-to-end tests
+pytest                                   # 127 tests, no broker needed
+$env:RUN_MQTT_INTEGRATION = "1"; pytest  # all 129, adding the 4.1 and 4.3 end-to-end tests
 ```
 
 ![All tests passing against Mosquitto](evidence/screenshots/tests_full_suite.png)

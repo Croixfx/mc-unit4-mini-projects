@@ -13,6 +13,24 @@
   </button>
 </div>
 
+<section class="grid">
+  <article id="demo-controls" class="card span-12 demo-card" data-project="4.3">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Demo controls</h2>
+        <div class="card-sub">Bring sensors up, stop them cleanly or kill them, and choose LWT and retain for each one</div>
+      </div>
+      <div class="demo-bulk">
+        <button class="btn btn-sm" data-bulk="start-all" type="button">Start all</button>
+        <button class="btn btn-sm" data-bulk="stop-all" type="button">Stop all</button>
+        <button class="btn btn-sm" data-bulk="clear" type="button" title="Publish an empty retained message to each demo topic: the broker deletes what it kept">Clear retained</button>
+      </div>
+    </div>
+    <div class="demo-rows"></div>
+    <p class="footnote">Runs the project's own scripts on this laptop (only this computer can press these buttons). Their logs go to <code class="demo-logdir">a temporary folder</code>, never to <code>evidence/</code>. <strong>Stop</strong> = Ctrl+C (DISCONNECT, no Last Will); <strong>Kill</strong> = crash (no DISCONNECT, the broker publishes the Last Will).</p>
+  </article>
+</section>
+
 <section class="grid" aria-label="Plant totals">
   <article class="card kpi span-3">
     <div class="kpi-label">Topics discovered</div>
@@ -121,5 +139,6 @@
 </section>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/demo_controls.js') }}"></script>
 <script src="{{ url_for('static', filename='js/plant.js') }}"></script>
 {% endblock %}

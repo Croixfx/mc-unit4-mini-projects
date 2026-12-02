@@ -504,6 +504,25 @@ table.fit td:first-child, table.fit th:first-child { text-align: left; }
 .tour-step { font-weight: 700; color: var(--accent); margin-right: 6px; }
 .tour-progress { height: 3px; margin-top: 5px; border-radius: 2px; background: var(--border); overflow: hidden; }
 .tour-progress span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
-.tour-progress span.run { animation: tourFill var(--tour-ms, 12s) linear forwards; }
+.tour-progress span.run { animation: tourFill var(--tour-ms, 30s) linear forwards; }
 @keyframes tourFill { to { transform: scaleX(1); } }
 @media (max-width: 760px) { .tour { flex-wrap: wrap; } }
+
+/* ---------- demo controls (Live Monitor and Plant Monitor) ---------- */
+.demo-bulk { display: flex; gap: 8px; flex-wrap: wrap; }
+.demo-rows { display: flex; flex-direction: column; }
+.demo-row { display: grid; grid-template-columns: minmax(220px, 1.3fr) minmax(220px, 1.2fr) minmax(170px, 1fr) auto; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--border); }
+.demo-row:first-child { border-top: 0; }
+.demo-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.demo-name code { font-size: 11.5px; }
+.demo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); flex: none; }
+.demo-row[data-state="running"] .demo-dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+.demo-row[data-state="stopping"] .demo-dot { background: var(--warn); }
+.demo-opts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+.demo-opt select { margin-left: 6px; height: 28px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); padding: 0 6px; }
+.switch input:disabled + .switch-track { opacity: .5; }
+.demo-state { font-size: 12.5px; }
+.demo-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.btn.btn-danger:not([disabled]) { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.demo-disabled .demo-rows { opacity: .6; }
+@media (max-width: 1100px) { .demo-row { grid-template-columns: 1fr 1fr; } .demo-actions { justify-content: flex-start; } }

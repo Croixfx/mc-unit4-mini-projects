@@ -101,10 +101,20 @@ Web dashboard: all three projects in one browser window
   .\scripts\run_dashboard.ps1        (or: python part_a_mqtt/web_dashboard/app.py)
 
   Then open http://localhost:5000. The tabs are:
-    4.1 Live Monitor       start .\scripts\run_demo.ps1 first
+    4.1 Live Monitor       start .\scripts\run_demo.ps1 first, or use Demo controls
     4.1 LPWAN Comparison   no broker needed
     4.2 Tech Selector      no broker needed
-    4.3 Plant Monitor      start .\scripts\run_mp4_3_demo.ps1 after opening it
+    4.3 Plant Monitor      start .\scripts\run_mp4_3_demo.ps1 after opening it,
+                           or use Demo controls
+
+  Demo controls (Live Monitor and Plant Monitor pages): Start, Stop (clean,
+  no Last Will) and Kill (the broker publishes the Last Will) for each
+  sensor, with LWT / Retain / QoS switches and a Clear retained button.
+  Only the laptop running the dashboard can press them. Sensors started
+  this way log to a temporary folder, not to evidence/.
+
+  Auto tour (LPWAN Comparison and Tech Selector pages): an optional switch
+  that changes the page by itself every 30 seconds.
 
 
 5. HOW TO TEST
@@ -112,10 +122,10 @@ Web dashboard: all three projects in one browser window
 All tests:
 
   pytest
-      115 tests, no broker needed, about 5 seconds.
+      127 tests, no broker needed, about 5 seconds.
 
   $env:RUN_MQTT_INTEGRATION = "1"; pytest
-      All 117 tests, adding the 4.1 and 4.3 end-to-end tests. Needs Mosquitto.
+      All 129 tests, adding the 4.1 and 4.3 end-to-end tests. Needs Mosquitto.
 
 One project at a time:
 

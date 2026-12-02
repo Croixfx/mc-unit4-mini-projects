@@ -13,12 +13,17 @@ Data sources (nothing is duplicated):
 - Technology scores and rules:        mp4_2_selector/iot_selector.py
 - 4.3 thresholds and topic helpers:   mp4_3_dashboard/common.py
 
+Demo controls (Live Monitor and Plant Monitor): buttons that start, cleanly stop or
+hard-kill the project's own sensor scripts (demo_control.py). Only requests from this
+computer may use them.
+
 Works offline: Chart.js is vendored in static/vendor, no external fonts or CDNs.
 """
 
 from __future__ import annotations
 
 import argparse
+import atexit
 import sys
 from pathlib import Path
 
@@ -38,6 +43,7 @@ import config  # noqa: E402
 import iot_selector as sel  # noqa: E402
 import link_budget_compare as lbc  # noqa: E402
 from bridge import EventHub, MqttBridge, format_sse  # noqa: E402
+from demo_control import SPECS as DEMO_SPECS, DemoControl  # noqa: E402
 from plant_bridge import PlantBridge  # noqa: E402
 
 # Footer. Names and roles only (no registration numbers in this public repo).
@@ -200,6 +206,9 @@ def create_app(start_mqtt: bool = True) -> Flask:
     if start_mqtt:
         bridge.start()
         plant.start()
+    demo = DemoControl(ROOT, broker=(config.BROKER_HOST, config.BROKER_PORT))
+    app.extensions["demo"] = demo
+    atexit.register(demo.shutdown)
 
     @app.context_processor
     def inject_globals():
@@ -302,6 +311,57 @@ def create_app(start_mqtt: bool = True) -> Flask:
     @app.get("/plant/events")
     def plant_events():
         return sse(plant_hub, "plant", plant.snapshot(), plant.request_retained)
+
+    # ---- Demo controls (4.1 publisher, 4.3 plant sensors) -------------------------------
+
+    LOCAL = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
+
+    def local_only():
+        # Starting and killing processes is for the presenter's own laptop only, even when
+        # the dashboard is served to other devices with --host 0.0.0.0.
+        if request.remote_addr not in LOCAL:
+            return jsonify({"error": "demo controls work only from the computer running "
+                                     "the dashboard"}), 403
+        return None
+
+    @app.get("/api/demo")
+    def api_demo():
+        project = request.args.get("project")
+        out = demo.status(project if project in ("4.1", "4.3") else None)
+        out["enabled"] = request.remote_addr in LOCAL
+        return jsonify(out)
+
+    @app.post("/api/demo/<sid>/<action>")
+    def api_demo_action(sid: str, action: str):
+        denied = local_only()
+        if denied:
+            return denied
+        if sid not in DEMO_SPECS or action not in ("start", "stop", "kill"):
+            return jsonify({"error": "unknown sensor or action"}), 404
+        try:
+            if action == "start":
+                result = demo.start(sid, request.get_json(silent=True) or {})
+            else:
+                result = getattr(demo, action)(sid)
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        except RuntimeError as e:
+            return jsonify({"error": str(e)}), 409
+        return jsonify(result)
+
+    @app.post("/api/demo/clear-retained")
+    def api_demo_clear_retained():
+        denied = local_only()
+        if denied:
+            return denied
+        project = (request.get_json(silent=True) or {}).get("project")
+        try:
+            topics = demo.clear_retained(project)
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        except OSError as e:
+            return jsonify({"error": f"broker not reachable: {e}"}), 503
+        return jsonify({"cleared": topics})
 
     return app
 

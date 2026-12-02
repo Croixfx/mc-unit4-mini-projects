@@ -12,6 +12,22 @@
   </button>
 </div>
 
+<section class="grid">
+  <article id="demo-controls" class="card span-12 demo-card" data-project="4.1">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Demo controls</h2>
+        <div class="card-sub">Run the line 3 temperature publisher from here instead of a PowerShell window (do not run both: they share one client ID)</div>
+      </div>
+      <div class="demo-bulk">
+        <button class="btn btn-sm" data-bulk="clear" type="button" title="Publish an empty retained message to each demo topic: the broker deletes what it kept">Clear retained</button>
+      </div>
+    </div>
+    <div class="demo-rows"></div>
+    <p class="footnote">Runs the project's own scripts on this laptop (only this computer can press these buttons). Their logs go to <code class="demo-logdir">a temporary folder</code>, never to <code>evidence/</code>. <strong>Stop</strong> = Ctrl+C (DISCONNECT, no Last Will); <strong>Kill</strong> = crash (no DISCONNECT, the broker publishes the Last Will).</p>
+  </article>
+</section>
+
 <section class="grid" aria-label="Current state">
   <!-- Sensor status -->
   <article class="card span-4 status-card">
@@ -147,5 +163,6 @@
 </section>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/demo_controls.js') }}"></script>
 <script src="{{ url_for('static', filename='js/live.js') }}"></script>
 {% endblock %}

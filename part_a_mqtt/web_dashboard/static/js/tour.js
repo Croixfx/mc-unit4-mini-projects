@@ -15,7 +15,7 @@
    * @param {(i:number)=>Promise<string|null>} o.run  show step i, resolve to a caption (HTML)
    * @param {number} [o.intervalMs] time each step stays on screen
    */
-  function tour({ key, count, run, intervalMs = 12000 }) {
+  function tour({ key, count, run, intervalMs = 30000 }) {
     const root = document.getElementById("tour");
     if (!root || !count) return;
     const storeKey = `tour:${key}`;
