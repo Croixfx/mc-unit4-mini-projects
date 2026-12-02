@@ -201,3 +201,79 @@ def test_deleted_retained_status_is_forgotten_by_both_pages():
     plant.handle_message("plant1/lineA/temperature/status", b"", 1, False)
     assert "plant1/lineA/temperature" not in plant.snapshot()["statuses"]
     assert plant.snapshot()["topics"][0]["count"] == 1               # readings stay
+
+
+# ---- New subscriber on demand (4.1 step 9) ----------------------------------------------
+
+class _FakeMsg:
+    def __init__(self, topic, payload, retain):
+        self.topic, self.payload, self.retain, self.qos = topic, payload.encode(), retain, 1
+
+
+class _FakeClient:
+    """Plays a broker that holds two retained messages, then delivers one live reading."""
+    def __init__(self, cid):
+        self.cid = cid
+        self.subscribed = None
+
+    def connect(self, host, port, keepalive):
+        pass
+
+    def subscribe(self, topic, qos):
+        self.subscribed = topic
+        self.on_subscribe(self, None, 1, [], None)
+        self.on_message(self, None, _FakeMsg("factory/line3/status", "online", True))
+        self.on_message(self, None, _FakeMsg("factory/line3/temperature", "84.2", True))
+        self.on_message(self, None, _FakeMsg("factory/line3/temperature", "79.5", False))
+
+    def loop_start(self):
+        class RC:
+            is_failure = False
+        self.on_connect(self, None, None, RC(), None)
+
+    def disconnect(self):
+        pass
+
+    def loop_stop(self):
+        pass
+
+
+def test_late_subscriber_records_what_a_new_client_receives():
+    from late_subscribers import LateSubscribers
+    made = []
+    late = LateSubscribers("h", 1, client_factory=lambda cid: made.append(_FakeClient(cid)) or made[-1])
+    s1 = late.start("factory/#", seconds=0.2)
+    s2 = late.start("factory/#", seconds=0.2)
+    assert [c.cid for c in made] == ["late-subscriber-1", "late-subscriber-2"]   # new client each time
+    assert made[0].subscribed == "factory/#"
+    assert [(m["payload"], m["retained"]) for m in late.get(s1["id"])["messages"]] == [
+        ("online", True), ("84.2", True), ("79.5", False)]
+    assert _wait(lambda: late.get(s2["id"])["state"] == "done", timeout=3)
+
+
+def test_late_subscriber_routes(client):
+    assert client.post("/api/late-subscriber", environ_base={"REMOTE_ADDR": "10.0.0.9"}).status_code == 403
+    assert client.get("/api/late-subscriber/999").status_code == 404
+    html = client.get("/").get_data(as_text=True)
+    assert 'id="late-connect"' in html and "js/late_subscriber.js" in html
+
+
+def test_late_subscriber_on_the_plant_page(client):
+    html = client.get("/plant").get_data(as_text=True)
+    assert 'id="late-sub" class="card span-12" data-project="4.3"' in html
+    assert "js/late_subscriber.js" in html
+    assert client.post("/api/late-subscriber", json={"project": "9.9"}).status_code == 400
+
+
+def test_plant_retained_values_get_their_publish_time(monkeypatch):
+    app = dashboard.create_app(start_mqtt=False)
+    plant = app.extensions["plant"]
+    plant.handle_message("plant1/lineA/temperature", b"87.31", 1, False)       # live, seen by the page
+    session = {"id": 1, "client_id": "late-subscriber-1", "topic": "plant1/#", "seconds": 12,
+               "project": "4.3", "state": "done", "created": "2999-01-01T00:00:00.000",
+               "subscribed": None, "error": None,
+               "messages": [{"after_ms": 6, "time": "", "topic": "plant1/lineA/temperature",
+                             "payload": "87.31", "retained": True, "qos": 1}]}
+    monkeypatch.setattr(app.extensions["late"], "get", lambda n: session)
+    out = app.test_client().get("/api/late-subscriber/1").get_json()
+    assert out["messages"][0]["published"] == plant.snapshot()["topics"][0]["latest"]["time"]

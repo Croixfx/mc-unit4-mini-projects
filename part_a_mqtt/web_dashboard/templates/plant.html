@@ -31,6 +31,24 @@
   </article>
 </section>
 
+<section class="grid">
+  <article id="late-sub" class="card span-12" data-project="4.3">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">New subscriber</h2>
+        <div class="card-sub">Connects a brand-new MQTT client to <code>plant1/#</code> for 12 s: sensors with <strong>Retain</strong> on reach it at once, the others only at their next reading</div>
+      </div>
+      <button id="late-connect" class="btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Connect a new subscriber
+      </button>
+    </div>
+    <div id="late-sessions" class="late-sessions">
+      <p class="faint late-empty">Start a few sensors with different <strong>Retain</strong> settings above, wait for a reading, then connect a new subscriber and compare which topics arrive in milliseconds and which have to wait.</p>
+    </div>
+  </article>
+</section>
+
 <section class="grid" aria-label="Plant totals">
   <article class="card kpi span-3">
     <div class="kpi-label">Topics discovered</div>
@@ -140,5 +158,6 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/demo_controls.js') }}"></script>
+<script src="{{ url_for('static', filename='js/late_subscriber.js') }}"></script>
 <script src="{{ url_for('static', filename='js/plant.js') }}"></script>
 {% endblock %}

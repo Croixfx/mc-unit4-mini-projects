@@ -231,6 +231,10 @@ from one browser window (`http://localhost:5000/selector` and `/plant`):
   publishes the Last Will), with LWT / retain / QoS switches and a *Clear retained* button.
   Only the computer running the dashboard can use them, and sensors started this way log to a
   temporary folder, never to `evidence/`.
+- **New subscriber (Live Monitor and Plant Monitor):** each click connects a brand-new MQTT
+  client (`late-subscriber-1`, `-2`, ...) for 12 s and lists what the broker sends it, with
+  timings: retained topics arrive within milliseconds, flagged RETAINED and with the time they
+  were really published; topics with nothing retained make it wait for the next reading.
 - **Auto tour (LPWAN Comparison and Tech Selector):** an optional switch that steps the page
   through the Lab Task 6 sweep or the six scenarios, one step every 30 s.
 
@@ -243,8 +247,8 @@ More: [Plant Monitor while all four sensors run](evidence/screenshots/dashboard_
 ## Tests and CI
 
 ```powershell
-pytest                                   # 127 tests, no broker needed
-$env:RUN_MQTT_INTEGRATION = "1"; pytest  # all 129, adding the 4.1 and 4.3 end-to-end tests
+pytest                                   # 135 tests, no broker needed
+$env:RUN_MQTT_INTEGRATION = "1"; pytest  # all 137, adding the 4.1 and 4.3 end-to-end tests
 ```
 
 ![All tests passing against Mosquitto](evidence/screenshots/tests_full_suite.png)

@@ -28,6 +28,24 @@
   </article>
 </section>
 
+<section class="grid">
+  <article id="late-sub" class="card span-12" data-project="4.1">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">New subscriber <span class="faint" style="font-weight:500">(procedure step 9)</span></h2>
+        <div class="card-sub">Connects a brand-new MQTT client to <code>factory/#</code> for 12 s and lists exactly what the broker sends it, and when</div>
+      </div>
+      <button id="late-connect" class="btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Connect a new subscriber
+      </button>
+    </div>
+    <div id="late-sessions" class="late-sessions">
+      <p class="faint late-empty">Start the publisher, wait for a reading or two, then connect a new subscriber. It did not exist when those readings were published, yet a retained one reaches it within milliseconds.</p>
+    </div>
+  </article>
+</section>
+
 <section class="grid" aria-label="Current state">
   <!-- Sensor status -->
   <article class="card span-4 status-card">
@@ -164,5 +182,6 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/demo_controls.js') }}"></script>
+<script src="{{ url_for('static', filename='js/late_subscriber.js') }}"></script>
 <script src="{{ url_for('static', filename='js/live.js') }}"></script>
 {% endblock %}

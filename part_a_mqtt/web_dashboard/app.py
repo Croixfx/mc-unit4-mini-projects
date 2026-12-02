@@ -42,9 +42,10 @@ from flask import Flask, Response, jsonify, render_template, request, stream_wit
 import config  # noqa: E402
 import iot_selector as sel  # noqa: E402
 import link_budget_compare as lbc  # noqa: E402
-from bridge import EventHub, MqttBridge, format_sse  # noqa: E402
+from bridge import SUBSCRIPTION as FACTORY_SUBSCRIPTION, EventHub, MqttBridge, format_sse  # noqa: E402
 from demo_control import SPECS as DEMO_SPECS, DemoControl  # noqa: E402
-from plant_bridge import PlantBridge  # noqa: E402
+from late_subscribers import LateSubscribers  # noqa: E402
+from plant_bridge import SUBSCRIPTION as PLANT_SUBSCRIPTION, PlantBridge, common  # noqa: E402
 
 # Footer. Names and roles only (no registration numbers in this public repo).
 GROUP = "Group 3"
@@ -209,6 +210,8 @@ def create_app(start_mqtt: bool = True) -> Flask:
     demo = DemoControl(ROOT, broker=(config.BROKER_HOST, config.BROKER_PORT))
     app.extensions["demo"] = demo
     atexit.register(demo.shutdown)
+    late = LateSubscribers(config.BROKER_HOST, config.BROKER_PORT)
+    app.extensions["late"] = late
 
     @app.context_processor
     def inject_globals():
@@ -348,6 +351,65 @@ def create_app(start_mqtt: bool = True) -> Flask:
         except RuntimeError as e:
             return jsonify({"error": str(e)}), 409
         return jsonify(result)
+
+    # ---- 4.1 step 9: a brand-new subscriber on demand ----------------------------------
+
+    def annotate_late(session: dict) -> dict:
+        """Say when each retained value was really published, from the dashboard's own
+        live history (the retained copy itself carries no timestamp)."""
+        plant_view = session.get("project") == "4.3"
+        snap = plant.snapshot() if plant_view else bridge.snapshot()
+        for m in session["messages"]:
+            if not m["retained"]:
+                continue
+            when = None
+            payload = m["payload"].strip()
+            if plant_view:
+                if common.is_status(m["topic"]):
+                    st = snap["statuses"].get(m["topic"].rsplit("/", 1)[0]) or {}
+                    if not st.get("retained") and st.get("value") == payload.lower():
+                        when = st.get("time")
+                else:
+                    t = next((t for t in snap["topics"] if t["topic"] == m["topic"]), None)
+                    try:
+                        value = float(payload)
+                    except ValueError:
+                        value = None
+                    for h in reversed(t["history"] if t else []):
+                        if not h["retained"] and h["value"] == value:
+                            when = h["time"]
+                            break
+            elif m["topic"] == config.TEMPERATURE_TOPIC:
+                for h in reversed(snap["history"]):
+                    if not h["retained"] and f"{h['value']:.1f}" == payload:
+                        when = h["time"]
+                        break
+            elif m["topic"] == config.STATUS_TOPIC:
+                st = snap["status"] or {}
+                if not st.get("retained") and st.get("value") == payload.lower():
+                    when = st.get("time")
+            if when and when < session["created"]:
+                m["published"] = when
+        return session
+
+    LATE_TOPICS = {"4.1": FACTORY_SUBSCRIPTION, "4.3": PLANT_SUBSCRIPTION}
+
+    @app.post("/api/late-subscriber")
+    def api_late_start():
+        denied = local_only()
+        if denied:
+            return denied
+        project = (request.get_json(silent=True) or {}).get("project", "4.1")
+        if project not in LATE_TOPICS:
+            return jsonify({"error": "project must be 4.1 or 4.3"}), 400
+        return jsonify(annotate_late(late.start(LATE_TOPICS[project], seconds=12, project=project)))
+
+    @app.get("/api/late-subscriber/<int:n>")
+    def api_late_get(n: int):
+        session = late.get(n)
+        if session is None:
+            return jsonify({"error": "unknown subscriber"}), 404
+        return jsonify(annotate_late(session))
 
     @app.post("/api/demo/clear-retained")
     def api_demo_clear_retained():

@@ -526,3 +526,18 @@ table.fit td:first-child, table.fit th:first-child { text-align: left; }
 .btn.btn-danger:not([disabled]) { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
 .demo-disabled .demo-rows { opacity: .6; }
 @media (max-width: 1100px) { .demo-row { grid-template-columns: 1fr 1fr; } .demo-actions { justify-content: flex-start; } }
+
+/* ---------- new subscriber (Live Monitor, step 9) ---------- */
+.late-sessions { display: flex; flex-direction: column; gap: 14px; }
+.late-empty { margin: 0; }
+.late-session { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; animation: slideIn .25s ease; }
+.late-session.old { opacity: .62; }
+.late-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; }
+.late-head code { font-size: 12.5px; font-weight: 700; }
+.late-rows { display: grid; grid-template-columns: 74px 92px minmax(180px, 1fr) 80px minmax(200px, 1.6fr); gap: 6px 12px; align-items: center; font-size: 13px; }
+.late-rows .ms { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.late-rows code { font-size: 12px; }
+.late-rows .payload { font-weight: 700; }
+.late-summary { margin: 10px 0 0; font-size: 13px; color: var(--text-2); }
+.late-summary strong { color: var(--text); }
+@media (max-width: 900px) { .late-rows { grid-template-columns: 64px 84px 1fr; } .late-rows .note, .late-rows .tcol { grid-column: 1 / -1; } }

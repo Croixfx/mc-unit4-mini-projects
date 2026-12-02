@@ -113,6 +113,12 @@ Web dashboard: all three projects in one browser window
   Only the laptop running the dashboard can press them. Sensors started
   this way log to a temporary folder, not to evidence/.
 
+  New subscriber (Live Monitor and Plant Monitor pages): "Connect a new
+  subscriber" starts a brand-new MQTT client for 12 s and lists what it gets.
+  Retained topics arrive within milliseconds (RETAINED); topics with nothing
+  retained make it wait for the sensor's next reading (LIVE). This is the
+  clearest way to show procedure step 9 and the Retain switches in class.
+
   Auto tour (LPWAN Comparison and Tech Selector pages): an optional switch
   that changes the page by itself every 30 seconds.
 
@@ -122,10 +128,10 @@ Web dashboard: all three projects in one browser window
 All tests:
 
   pytest
-      127 tests, no broker needed, about 5 seconds.
+      135 tests, no broker needed, about 5 seconds.
 
   $env:RUN_MQTT_INTEGRATION = "1"; pytest
-      All 129 tests, adding the 4.1 and 4.3 end-to-end tests. Needs Mosquitto.
+      All 137 tests, adding the 4.1 and 4.3 end-to-end tests. Needs Mosquitto.
 
 One project at a time:
 
