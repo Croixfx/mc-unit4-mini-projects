@@ -118,8 +118,20 @@ class PlantBridge:
         notices: list[dict] = []
 
         with self._lock:
-            if text == "":                       # an empty retained message clears a topic
-                return {"state": self._snapshot_locked(), "event": None, "notices": []}
+            if text == "":
+                # An empty retained message deletes what the broker kept for this topic. For a
+                # status topic, forget the status too, so the card matches what a newly
+                # joining subscriber would see. Readings stay on the chart (they did happen).
+                forgot = (common.is_status(topic) and
+                          self._statuses.pop(topic.rsplit("/", 1)[0], None) is not None)
+                update = {"state": self._snapshot_locked(), "event": None, "notices": []}
+                if not forgot:
+                    return update
+        if text == "":
+            self.hub.publish("plant", update)
+            return update
+
+        with self._lock:
             self._seq += 1
             self._messages += 1
             if retained:

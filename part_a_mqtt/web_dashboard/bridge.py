@@ -183,6 +183,11 @@ class MqttBridge:
     def _handle_status(self, topic: str, text: str, stamp: str, retained: bool,
                        notices: list[dict]) -> None:
         value = text.strip().lower()
+        if value == "":
+            # An empty retained message deletes the stored status on the broker: forget it
+            # here too, so the page shows what a newly joining subscriber would get.
+            self._statuses.pop(topic, None)
+            return
         previous = self._statuses.get(topic, {}).get("value")
         self._statuses[topic] = {"value": value, "time": stamp, "retained": retained}
         device = topic.rsplit("/", 1)[0]

@@ -355,13 +355,20 @@ def create_app(start_mqtt: bool = True) -> Flask:
         if denied:
             return denied
         project = (request.get_json(silent=True) or {}).get("project")
+
+        def still_online(topic: str) -> bool:
+            # Also covers sensors started from PowerShell, which this server did not start.
+            if topic == config.STATUS_TOPIC:
+                return (bridge.snapshot().get("status") or {}).get("value") == config.STATUS_ONLINE
+            st = plant.snapshot()["statuses"].get(topic.rsplit("/", 1)[0]) or {}
+            return st.get("value") == config.STATUS_ONLINE
+
         try:
-            topics = demo.clear_retained(project)
+            return jsonify(demo.clear_retained(project, still_online))
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
         except OSError as e:
             return jsonify({"error": f"broker not reachable: {e}"}), 503
-        return jsonify({"cleared": topics})
 
     return app
 

@@ -25,7 +25,7 @@ def client():
 
 def test_specs_match_the_powershell_demos():
     assert SPECS["a_temp"].topic == "plant1/lineA/temperature"
-    assert SPECS["a_temp"].options == {"lwt": True, "retain": True}
+    assert SPECS["a_temp"].options == {"interval": 10, "lwt": True, "retain": True}
     assert SPECS["b_hum"].topic == "plant1/lineB/humidity"
     assert SPECS["line3"].script == "part_a_mqtt/sensor_publisher.py"
 
@@ -38,6 +38,17 @@ def test_command_only_adds_known_flags(tmp_path):
     assert "--lwt" in cmd and "--retain" not in cmd and "x" not in cmd
     cmd = dc.command(SPECS["line3"], dc.clean_options(SPECS["line3"], {"qos": "2", "retain_first_only": True}))
     assert cmd[-3:] == ["--qos", "2", "--retain-first-only"]
+
+
+def test_web_sensors_report_every_10_s_by_default(tmp_path):
+    dc = DemoControl(ROOT, python="py", log_dir=tmp_path)
+    for spec in SPECS.values():
+        cmd = dc.command(spec, dc.clean_options(spec, {}))
+        assert cmd[cmd.index("--interval") + 1] == "10"
+    cmd = dc.command(SPECS["a_vib"], dc.clean_options(SPECS["a_vib"], {"interval": "30"}))
+    assert cmd[cmd.index("--interval") + 1] == "30"
+    with pytest.raises(ValueError):
+        dc.clean_options(SPECS["a_vib"], {"interval": 1})
 
 
 def test_bad_qos_is_rejected():
@@ -129,6 +140,24 @@ def test_clean_stop_raises_keyboardinterrupt(dummy):
     assert "cleanly" in dc.status_of("dummy")["last_exit"]["how"]
 
 
+def test_clean_stop_does_not_wait_for_a_long_sleep(tmp_path, monkeypatch):
+    script = tmp_path / "sleepy.py"
+    script.write_text(DUMMY.replace("time.sleep(0.1)", "time.sleep(30)"))
+    marker = tmp_path / "marker.txt"
+    monkeypatch.setitem(demo_control.SPECS, "sleepy",
+                        Spec("sleepy", "4.3", "sleepy", "test/sleepy", str(script), (str(marker),), {}))
+    dc = DemoControl(tmp_path, python=sys.executable, log_dir=tmp_path / "logs")
+    try:
+        dc.start("sleepy")
+        assert _wait(lambda: marker.exists())
+        t0 = time.time()
+        dc.stop("sleepy")
+        assert _wait(lambda: dc.status()["sensors"][-1]["state"] == "stopped", timeout=8)
+        assert time.time() - t0 < 5 and marker.read_text() == "clean"
+    finally:
+        dc.shutdown()
+
+
 def test_kill_gives_no_clean_shutdown(dummy):
     dc, marker = dummy
     dc.start("dummy")
@@ -137,3 +166,38 @@ def test_kill_gives_no_clean_shutdown(dummy):
     assert _wait(lambda: dc.status()["sensors"][-1]["state"] == "stopped")
     assert marker.read_text() == "started"     # the except-branch never ran
     assert "killed" in dc.status_of("dummy")["last_exit"]["how"]
+
+
+# ---- Clear retained must not strand a running sensor without a status ------------------
+
+def test_clear_retained_keeps_the_status_of_online_sensors(monkeypatch, tmp_path):
+    import paho.mqtt.publish as publish
+    sent = []
+    monkeypatch.setattr(publish, "multiple", lambda msgs, **kw: sent.extend(m["topic"] for m in msgs))
+    dc = DemoControl(ROOT, log_dir=tmp_path)
+    monkeypatch.setattr(dc, "running_status_topics", lambda: {"plant1/lineA/temperature/status"})
+    online_elsewhere = {"plant1/lineB/temperature/status"}       # e.g. started from PowerShell
+    out = dc.clear_retained("4.3", lambda t: t in online_elsewhere)
+    assert sorted(out["kept"]) == ["plant1/lineA/temperature/status", "plant1/lineB/temperature/status"]
+    assert "plant1/lineA/temperature" in out["cleared"]               # readings are cleared
+    assert "plant1/lineA/vibration/status" in out["cleared"]
+    assert set(sent) == set(out["cleared"])
+    assert not set(sent) & set(out["kept"])
+
+
+def test_deleted_retained_status_is_forgotten_by_both_pages():
+    from bridge import EventHub, MqttBridge
+    from plant_bridge import PlantBridge
+    live = MqttBridge(EventHub())
+    live.handle_message("factory/line3/status", b"online", 1, True)
+    assert live.snapshot()["status"]["value"] == "online"
+    live.handle_message("factory/line3/status", b"", 1, False)    # Clear retained
+    assert live.snapshot()["status"] is None
+
+    plant = PlantBridge(EventHub())
+    plant.handle_message("plant1/lineA/temperature", b"80", 1, False)
+    plant.handle_message("plant1/lineA/temperature/status", b"online", 1, False)
+    assert "plant1/lineA/temperature" in plant.snapshot()["statuses"]
+    plant.handle_message("plant1/lineA/temperature/status", b"", 1, False)
+    assert "plant1/lineA/temperature" not in plant.snapshot()["statuses"]
+    assert plant.snapshot()["topics"][0]["count"] == 1               # readings stay

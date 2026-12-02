@@ -17,10 +17,15 @@
     return m ? `${m}m ${String(r).padStart(2, "0")}s` : `${r}s`;
   }
 
+  function intervalInput(o) {
+    return `<label class="demo-opt" title="Seconds between readings">Every
+      <select data-opt="interval">${[5, 10, 15, 30].map((v) => `<option value="${v}"${Number(o.interval) === v ? " selected" : ""}>${v} s</option>`).join("")}</select></label>`;
+  }
+
   function optionInputs(s) {
     const o = s.options;
     if ("qos" in s.defaults) {
-      return `
+      return intervalInput(o) + `
         <label class="demo-opt">QoS
           <select data-opt="qos">${[0, 1, 2].map((q) => `<option value="${q}"${o.qos === q ? " selected" : ""}>${q}</option>`).join("")}</select>
         </label>
@@ -30,7 +35,7 @@
         </label>
         <span class="faint demo-opt">LWT always on</span>`;
     }
-    return ["lwt", "retain"].map((name) => `
+    return intervalInput(o) + ["lwt", "retain"].map((name) => `
       <label class="switch demo-opt" title="${name === "lwt"
         ? "Register a Last Will: the broker publishes 'offline' to <topic>/status if this sensor vanishes"
         : "Publish readings with retain: the broker keeps the latest one for late subscribers"}">
@@ -135,7 +140,8 @@
     if (what === "clear") {
       try {
         const d = await post("/api/demo/clear-retained", { project });
-        toast({ kind: "ok", title: "Retained messages cleared", text: `Empty retained messages sent to ${d.cleared.length} topics: the broker deletes what it kept. A late subscriber now gets nothing until a sensor publishes again.`, timeout: 7000 });
+        const kept = d.kept.length ? ` Kept the "online" status of ${d.kept.map((t) => t.replace(/\/status$/, "").split("/").slice(-2).join("/")).join(", ")}: still running, and it announces itself only when it connects.` : "";
+        toast({ kind: "ok", title: "Retained messages cleared", text: `Empty retained messages sent to ${d.cleared.length} topics: the broker deletes what it kept. Press Re-request retained: a late subscriber now gets nothing until a sensor publishes again.${kept}`, timeout: 9000 });
       } catch (e) {
         toast({ kind: "bad", title: "Could not clear retained", text: String(e.message || e), timeout: 6000 });
       }
