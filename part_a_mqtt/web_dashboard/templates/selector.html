@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Technology Selector{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Technology Selector</h1>
+    <p>Mini Project 4.2 &middot; the six decision axes of Section 4.3 &middot; every score is computed by <code>iot_selector.py</code> &middot; method in <code>METHODOLOGY.md</code></p>
+  </div>
+</div>
+
+<section class="grid">
+  <article class="card span-5">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Scenario</h2>
+        <div class="card-sub">Pick a built-in case or change any input; the ranking updates at once</div>
+      </div>
+    </div>
+    <form id="scenario-form" class="form" autocomplete="off" onsubmit="return false">
+      <div class="field field-wide">
+        <label for="preset">Built-in scenario</label>
+        <select id="preset">
+          {% for name in presets %}<option value="{{ loop.index0 }}">{{ name }}</option>{% endfor %}
+          <option value="custom">Custom scenario</option>
+        </select>
+      </div>
+
+      <div class="field field-wide">
+        <label for="data_rate">Data rate</label>
+        <select id="data_rate">
+          {% for label in labels.data_rate %}<option value="{{ loop.index0 }}">{{ label }}</option>{% endfor %}
+        </select>
+        <div class="inline-calc">
+          <span class="faint">or from a message:</span>
+          <input id="msg_bytes" type="number" min="0" step="1" placeholder="bytes" aria-label="Message size in bytes">
+          <span class="faint">every</span>
+          <input id="interval_s" type="number" min="1" step="1" placeholder="seconds" aria-label="Seconds between messages">
+          <button id="calc" class="btn btn-sm" type="button">Set level</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="coverage">Coverage</label>
+        <select id="coverage">{% for k, v in labels.coverage.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      </div>
+      <div class="field">
+        <label for="mobility">Mobility</label>
+        <select id="mobility">{% for k, v in labels.mobility.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      </div>
+
+      <div class="field">
+        <label for="battery_years">Battery target <span class="faint">(years, 0 = recharged)</span></label>
+        <input id="battery_years" type="number" min="0" max="30" step="0.5" value="5">
+      </div>
+      <div class="field">
+        <label for="ownership">Infrastructure</label>
+        <select id="ownership">{% for k, v in labels.ownership.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      </div>
+
+      <div class="field field-wide">
+        <div class="control-row"><label for="cost">Cost sensitivity <span class="faint">(1 relaxed &ndash; 5 severe: many devices, tight budget)</span></label><span id="cost-value" class="n-value sm">3</span></div>
+        <input id="cost" type="range" min="1" max="5" step="1" value="3">
+      </div>
+
+      <div class="field field-wide">
+        <label class="switch" for="no_terrestrial">
+          <input id="no_terrestrial" type="checkbox">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Some legs have no towers <span class="faint" style="font-weight:500">(adds the satellite NTN note)</span></span>
+        </label>
+      </div>
+    </form>
+  </article>
+
+  <article class="card span-7 card-flex">
+    <div class="reco-head">
+      <span class="badge ok" style="font-size:12.5px;padding:4px 10px">Recommendation</span>
+      <h2 id="reco-title" class="reco-title">-</h2>
+      <span id="reco-score" class="badge neutral">-</span>
+    </div>
+    <p id="reco-text" class="reco-text"></p>
+    <div class="chart-box score-box"><canvas id="score-chart" role="img" aria-label="Score per technology, 0 to 100"></canvas></div>
+    <div id="expected" class="expected" hidden></div>
+  </article>
+</section>
+
+<section class="grid">
+  <article class="card span-12">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Ranking and justification</h2>
+        <div class="card-sub">Score = weighted mean of the six axis fits &times; 20, then the rules below</div>
+      </div>
+    </div>
+    <ol id="ranking" class="ranking"></ol>
+  </article>
+</section>
+
+<section class="grid">
+  <article class="card span-8">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Axis fit</h2>
+        <div class="card-sub">How well each technology fits this scenario on each axis, 0 (poor) to 5 (ideal)</div>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height:none">
+      <table class="fit">
+        <thead id="fit-head"></thead>
+        <tbody id="fit-body"></tbody>
+      </table>
+    </div>
+    <p class="footnote">Capability values come from the Unit 4 Section 4.2 table and the Section 4.3 Decision Summary Table; each is cited in <code>iot_selector.py</code>.</p>
+  </article>
+
+  <article class="card span-4">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Axis weights</h2>
+        <div class="card-sub">Raise an axis that matters more in this deployment</div>
+      </div>
+      <button id="reset-weights" class="btn btn-sm" type="button">Reset</button>
+    </div>
+    <div id="weights" class="weights">
+      {% for axis in axes %}
+      <div class="weight">
+        <label for="w_{{ axis }}">{{ labels.axes[axis] }}</label>
+        <input id="w_{{ axis }}" data-axis="{{ axis }}" type="range" min="0" max="{{ weight_max }}" step="0.5" value="1">
+        <span class="w-value">1</span>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.SELECTOR_LABELS = {{ labels | tojson }}; window.SELECTOR_AXES = {{ axes | tojson }};</script>
+<script src="{{ url_for('static', filename='js/selector.js') }}"></script>
+{% endblock %}

@@ -2,12 +2,16 @@
 
     python part_a_mqtt/web_dashboard/app.py          ->  http://localhost:5000
 
-Page 1  /        Live Monitor     (Part A, procedure steps 8-10)
-Page 2  /lpwan   LPWAN Comparison (Part B, steps 11-14, Lab Tasks 5 and 6)
+Page 1  /          Live Monitor        (4.1 Part A, procedure steps 8-10)
+Page 2  /lpwan     LPWAN Comparison    (4.1 Part B, steps 11-14, Lab Tasks 5 and 6)
+Page 3  /selector  Technology Selector (Mini Project 4.2)
+Page 4  /plant     Plant Monitor       (Mini Project 4.3, subscribes to plant1/#)
 
 Data sources (nothing is duplicated):
 - MQTT topics, QoS, threshold, broker: part_a_mqtt/config.py
 - Link budget and battery maths:      part_b_link_budget/link_budget_compare.py
+- Technology scores and rules:        mp4_2_selector/iot_selector.py
+- 4.3 thresholds and topic helpers:   mp4_3_dashboard/common.py
 
 Works offline: Chart.js is vendored in static/vendor, no external fonts or CDNs.
 """
@@ -21,7 +25,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PART_A = HERE.parent
 ROOT = PART_A.parent
-for path in (HERE, PART_A, ROOT / "part_b_link_budget"):
+for path in (HERE, PART_A, ROOT / "part_b_link_budget", ROOT / "mp4_2_selector",
+             ROOT / "mp4_3_dashboard"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
@@ -30,12 +35,17 @@ import queue  # noqa: E402
 from flask import Flask, Response, jsonify, render_template, request, stream_with_context  # noqa: E402
 
 import config  # noqa: E402
+import iot_selector as sel  # noqa: E402
 import link_budget_compare as lbc  # noqa: E402
 from bridge import EventHub, MqttBridge, format_sse  # noqa: E402
+from plant_bridge import PlantBridge  # noqa: E402
 
 # Footer. Names and roles only (no registration numbers in this public repo).
 GROUP = "Group 3"
-COURSE_LINE = "Group 3 · UR-CST Mobile Communications · Mini Project 4.1"
+COURSE_LINE = "Group 3 · UR-CST Mobile Communications · {project}"
+# Which mini project each page belongs to (header, tab title and footer).
+PAGE_PROJECT = {"live": "Mini Project 4.1", "lpwan": "Mini Project 4.1",
+                "selector": "Mini Project 4.2", "plant": "Mini Project 4.3"}
 TEAM = [
     ("Lucide Pascale ISINGIZWE MPUHWE", "Group Leader"),
     ("Fabrice NDAYISABA", "Technical Implementation Lead"),
@@ -94,6 +104,86 @@ def lpwan_payload(exponent: float, include_redcap: bool) -> dict:
     }
 
 
+# ---- Mini Project 4.2 -------------------------------------------------------------------
+
+# Same colour per technology as the LPWAN page; BLE/Zigbee gets the fifth palette slot.
+SELECTOR_COLOURS = {"NB-IoT": lbc.COLOURS["NB-IoT"], "LTE-M": lbc.COLOURS["LTE-M (CE-B)"],
+                    "LoRaWAN": lbc.COLOURS["LoRaWAN SF12"], "5G RedCap": lbc.COLOURS["5G RedCap"],
+                    "BLE/Zigbee": "#8e5bd6"}
+SELECTOR_LABELS = {
+    "data_rate": ["0: a few bytes a day", "1: small readings every few minutes",
+                  "2: < 100 bit/s (frequent GPS)", "3: < 10 kbit/s (bursty telemetry)",
+                  "4: < 1 Mbit/s (images, audio)", "5: >= 1 Mbit/s (video)"],
+    "coverage": {"deep_indoor": "Deep indoor (basements)", "wide_area": "Wide area (national)",
+                 "long_range_rural": "Long range, rural", "short_range": "Short range (one site)"},
+    "mobility": {"stationary": "Stationary", "local": "Local (moves on one site)",
+                 "wide_area": "Wide area (city / country)", "global": "Global (crosses borders)"},
+    "ownership": {"carrier": "Operator network", "self": "Own network", "either": "No preference"},
+    "axes": {"data_rate": "Data rate", "coverage": "Coverage", "battery": "Battery",
+             "mobility": "Mobility", "ownership": "Ownership", "cost": "Cost"},
+}
+WEIGHT_MAX = 5.0
+
+
+def scenario_dict(s: "sel.Scenario") -> dict:
+    return {"name": s.name, "data_rate": s.data_rate, "coverage": s.coverage,
+            "battery_years": s.battery_years, "mobility": s.mobility, "ownership": s.ownership,
+            "cost_sensitivity": s.cost_sensitivity, "no_terrestrial_legs": s.no_terrestrial_legs,
+            "weights": dict(s.weights), "expected": s.expected}
+
+
+def scenario_from_args(args) -> "sel.Scenario":
+    """A Scenario from query parameters (raises ValueError with a readable message)."""
+    if "preset" in args:
+        try:
+            return sel.SCENARIOS[int(args["preset"])]
+        except (ValueError, IndexError):
+            raise ValueError(f"preset must be 0-{len(sel.SCENARIOS) - 1}") from None
+    if "data_rate" in args:
+        data_rate = int(args["data_rate"])
+    elif "msg_bytes" in args and "interval_s" in args:
+        data_rate = sel.data_rate_level(float(args["msg_bytes"]), float(args["interval_s"]))
+    else:
+        raise ValueError("give data_rate, or msg_bytes with interval_s")
+    weights = {}
+    for axis in sel.AXES:
+        if f"w_{axis}" in args:
+            w = float(args[f"w_{axis}"])
+            if not 0 <= w <= WEIGHT_MAX:
+                raise ValueError(f"weights must be between 0 and {WEIGHT_MAX:g}")
+            weights[axis] = w
+    battery = float(args.get("battery_years", 0))
+    if not 0 <= battery <= 30:
+        raise ValueError("battery_years must be between 0 and 30")
+    return sel.Scenario(
+        name=(args.get("name") or "Custom scenario")[:80], data_rate=data_rate,
+        coverage=args.get("coverage", ""), battery_years=battery,
+        mobility=args.get("mobility", ""), ownership=args.get("ownership", "either"),
+        cost_sensitivity=int(args.get("cost", 3)),
+        no_terrestrial_legs=args.get("no_terrestrial", "0").lower() in ("1", "true", "on"),
+        weights=weights)
+
+
+def selector_payload(s: "sel.Scenario") -> dict:
+    """4.2 ranking as JSON, computed by iot_selector.score() (single source of truth)."""
+    results = sel.score(s)
+    top = results[0].tech
+    match = None
+    if s.expected:
+        match = top in s.expected or top.split("/")[0] in s.expected
+    return {
+        "scenario": scenario_dict(s),
+        "battery_level": sel.battery_level(s.battery_years),
+        "results": [{"rank": i, "tech": r.tech, "score": r.score, "axis": r.axis,
+                     "rules": r.rules, "why": r.why,
+                     # the justification without the rule text (the page shows rules as chips)
+                     "summary": sel.justify(r.axis, []), "owner": sel.OWNER[r.tech],
+                     "colour": SELECTOR_COLOURS[r.tech]} for i, r in enumerate(results, 1)],
+        "match": match,
+        "axes": sel.AXES,
+    }
+
+
 def create_app(start_mqtt: bool = True) -> Flask:
     app = Flask(__name__, static_folder="static", template_folder="templates")
     app.config["JSON_SORT_KEYS"] = False
@@ -102,12 +192,22 @@ def create_app(start_mqtt: bool = True) -> Flask:
     bridge = MqttBridge(hub)
     app.extensions["bridge"] = bridge
     app.extensions["hub"] = hub
+    # Mini Project 4.3: a second, independent subscriber (plant1/#) with its own stream.
+    plant_hub = EventHub()
+    plant = PlantBridge(plant_hub)
+    app.extensions["plant"] = plant
+    app.extensions["plant_hub"] = plant_hub
     if start_mqtt:
         bridge.start()
+        plant.start()
 
     @app.context_processor
     def inject_globals():
-        return {"team": TEAM, "group": GROUP, "course_line": COURSE_LINE,
+        page = request.endpoint or ""
+        page = {"plant_page": "plant"}.get(page, page)
+        project = PAGE_PROJECT.get(page, "Mini Projects 4.1-4.3")
+        return {"team": TEAM, "group": GROUP, "project": project,
+                "course_line": COURSE_LINE.format(project=project),
                 "broker": f"{config.BROKER_HOST}:{config.BROKER_PORT}"}
 
     @app.get("/")
@@ -142,14 +242,13 @@ def create_app(start_mqtt: bool = True) -> Flask:
         redcap = request.args.get("redcap", "0").lower() in ("1", "true", "yes", "on")
         return jsonify(lpwan_payload(n, redcap))
 
-    @app.get("/events")
-    def events():
-        q = hub.subscribe()
-        initial = format_sse("state", {"state": bridge.snapshot(), "event": None,
-                                       "notices": [], "initial": True})
+    def sse(event_hub: EventHub, event: str, snapshot: dict, on_open) -> Response:
+        q = event_hub.subscribe()
+        initial = format_sse(event, {"state": snapshot, "event": None,
+                                     "notices": [], "initial": True})
         # A new page acts as a late-joining subscriber: ask the broker to re-send the
-        # retained temperature and status (they arrive flagged as retained).
-        bridge.request_retained()
+        # retained messages (they arrive flagged as retained).
+        on_open()
 
         @stream_with_context
         def stream():
@@ -161,22 +260,61 @@ def create_app(start_mqtt: bool = True) -> Flask:
                     except queue.Empty:
                         yield ": keep-alive\n\n"
             finally:
-                hub.unsubscribe(q)
+                event_hub.unsubscribe(q)
 
         return Response(stream(), mimetype="text/event-stream",
                         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    @app.get("/events")
+    def events():
+        return sse(hub, "state", bridge.snapshot(), bridge.request_retained)
+
+    # ---- Mini Project 4.2 ------------------------------------------------------------
+
+    @app.get("/selector")
+    def selector():
+        return render_template("selector.html", page="selector",
+                               presets=[s.name for s in sel.SCENARIOS],
+                               labels=SELECTOR_LABELS, axes=sel.AXES, weight_max=WEIGHT_MAX)
+
+    @app.get("/api/selector")
+    def api_selector():
+        try:
+            return jsonify(selector_payload(scenario_from_args(request.args)))
+        except (ValueError, TypeError) as e:
+            return jsonify({"error": str(e)}), 400
+
+    # ---- Mini Project 4.3 ------------------------------------------------------------
+
+    @app.get("/plant")
+    def plant_page():
+        return render_template("plant.html", page="plant", thresholds=plant.thresholds,
+                               units=plant.snapshot()["units"])
+
+    @app.get("/api/plant/state")
+    def api_plant_state():
+        return jsonify(plant.snapshot())
+
+    @app.post("/api/plant/resubscribe")
+    def api_plant_resubscribe():
+        return jsonify({"requested": plant.request_retained(min_interval_s=0.5)})
+
+    @app.get("/plant/events")
+    def plant_events():
+        return sse(plant_hub, "plant", plant.snapshot(), plant.request_retained)
 
     return app
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Mini Project 4.1 web dashboard")
+    parser = argparse.ArgumentParser(description="Unit 4 web dashboard (Mini Projects 4.1-4.3)")
     parser.add_argument("--host", default="127.0.0.1", help="interface (default: %(default)s)")
     parser.add_argument("--port", type=int, default=5000, help="HTTP port (default: %(default)s)")
     args = parser.parse_args()
     app = create_app()
     print(f"Dashboard: http://localhost:{args.port}  (MQTT broker {config.BROKER_HOST}:"
-          f"{config.BROKER_PORT}, subscribed to factory/#). Ctrl+C to stop.", flush=True)
+          f"{config.BROKER_PORT}, subscribed to factory/# and plant1/#)\n"
+          f"  4.1: /  and /lpwan   4.2: /selector   4.3: /plant   Ctrl+C to stop.", flush=True)
     app.run(host=args.host, port=args.port, threaded=True, use_reloader=False)
     return 0
 

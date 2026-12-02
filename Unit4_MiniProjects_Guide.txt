@@ -96,16 +96,26 @@ The last line installs the Mosquitto MQTT broker. 4.1 Part A and 4.3 need it.
 
   Add -Hidden -StopAtEnd to run it without windows.
 
+Web dashboard: all three projects in one browser window
+
+  .\scripts\run_dashboard.ps1        (or: python part_a_mqtt/web_dashboard/app.py)
+
+  Then open http://localhost:5000. The tabs are:
+    4.1 Live Monitor       start .\scripts\run_demo.ps1 first
+    4.1 LPWAN Comparison   no broker needed
+    4.2 Tech Selector      no broker needed
+    4.3 Plant Monitor      start .\scripts\run_mp4_3_demo.ps1 after opening it
+
 
 5. HOW TO TEST
 ------------------------------------------------------------------------------
 All tests:
 
   pytest
-      82 tests, no broker needed, about 5 seconds.
+      115 tests, no broker needed, about 5 seconds.
 
   $env:RUN_MQTT_INTEGRATION = "1"; pytest
-      All 84 tests, adding the 4.1 and 4.3 end-to-end tests. Needs Mosquitto.
+      All 117 tests, adding the 4.1 and 4.3 end-to-end tests. Needs Mosquitto.
 
 One project at a time:
 
@@ -115,6 +125,8 @@ One project at a time:
       4.2
   pytest tests/test_mp4_3.py
       4.3
+  pytest tests/test_web_dashboard_mp4_2_4_3.py
+      the 4.2 and 4.3 dashboard tabs
 
 GitHub also runs the full suite, including both end-to-end tests, on every
 push. Results are in the repo's Actions tab.

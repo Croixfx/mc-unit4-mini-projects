@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Plant Monitor{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Plant Monitor</h1>
+    <p>Mini Project 4.3 &middot; <strong>one</strong> subscription to <code>plant1/#</code> at QoS 1 &middot; thresholds
+      {% for m, v in thresholds.items() %}{{ m }} {{ "%g"|format(v) }}&nbsp;{{ units.get(m, "") }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  </div>
+  <button id="resubscribe" class="btn" type="button" title="Subscribe again: the broker re-sends every retained message, as it would to a late-joining subscriber">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+    Re-request retained
+  </button>
+</div>
+
+<section class="grid" aria-label="Plant totals">
+  <article class="card kpi span-3">
+    <div class="kpi-label">Topics discovered</div>
+    <div id="kpi-topics" class="kpi-value">0</div>
+    <div id="kpi-topics-sub" class="kpi-sub">all from one wildcard subscription</div>
+  </article>
+  <article class="card kpi span-3">
+    <div class="kpi-label">Sensors online</div>
+    <div class="kpi-value"><span id="kpi-online">0</span><small id="kpi-online-of">/ 0</small></div>
+    <div class="kpi-sub">sensors that report a status topic (LWT)</div>
+  </article>
+  <article class="card kpi span-3">
+    <div class="kpi-label">Messages received</div>
+    <div id="kpi-messages" class="kpi-value">0</div>
+    <div id="kpi-retained" class="kpi-sub">0 delivered from the retained store</div>
+  </article>
+  <article class="card kpi span-3">
+    <div class="kpi-label">Active alerts</div>
+    <div id="kpi-alerts" class="kpi-value">0</div>
+    <div id="kpi-alerts-sub" class="kpi-sub">topics above their threshold</div>
+  </article>
+</section>
+
+<section id="sensor-grid" class="grid sensor-grid" aria-label="Sensors" aria-live="polite">
+  <article class="card span-12">
+    <div class="empty-state">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="empty-title">Waiting for sensors</span>
+      <span class="empty-text">Run <code>.\scripts\run_mp4_3_demo.ps1</code>. Every topic under <code>plant1/</code> appears here as a card, with no change to this page.</span>
+    </div>
+  </article>
+</section>
+
+<section class="grid">
+  <article class="card span-7">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Latest value per topic</h2>
+        <div class="card-sub">The aggregator's periodic summary, kept live</div>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height:none">
+      <table>
+        <thead><tr><th>Topic</th><th class="num">Latest</th><th class="num">Min</th><th class="num">Max</th><th class="num">n</th><th class="num">Threshold</th><th>State</th><th>Sensor</th></tr></thead>
+        <tbody id="summary-rows"><tr><td colspan="8" class="empty">No readings yet</td></tr></tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="card span-5">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Alerts</h2>
+        <div class="card-sub">Per topic: ALERT on crossing above, CLEAR on dropping back. Newest first</div>
+      </div>
+      <span id="alerts-count-badge" class="badge neutral">0</span>
+    </div>
+    <ul id="alert-list" class="alert-list">
+      <li class="empty-state">
+        <span class="empty-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span class="empty-title">All clear</span>
+        <span class="empty-text">Threshold crossings and sensors going offline appear here.</span>
+      </li>
+    </ul>
+  </article>
+</section>
+
+<section class="grid">
+  <article class="card span-8">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Event log</h2>
+        <div class="card-sub">Every message under <code>plant1/#</code>, newest first</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Topic</th><th class="num">Payload</th><th>QoS</th><th>Delivery</th></tr></thead>
+        <tbody id="event-rows"><tr><td colspan="5" class="empty"><span class="spinner"></span>Connecting to the broker...</td></tr></tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="card span-4 card-flex">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Why publish/subscribe scales</h2>
+        <div class="card-sub">Links needed for S sensors and C consumers</div>
+      </div>
+    </div>
+    <div class="control">
+      <div class="control-row"><label for="s-slider">Sensors <em>S</em></label><span id="s-value" class="n-value">200</span></div>
+      <input id="s-slider" type="range" min="1" max="1000" step="1" value="200">
+    </div>
+    <div class="control">
+      <div class="control-row"><label for="c-slider">Consumers <em>C</em></label><span id="c-value" class="n-value">20</span></div>
+      <input id="c-slider" type="range" min="1" max="50" step="1" value="20">
+    </div>
+    <div class="scale-compare">
+      <div class="fact"><div class="fact-label">Polling flows (S &times; C)</div><div id="flows" class="fact-value">4,000</div></div>
+      <div class="fact"><div class="fact-label">MQTT connections (S + C)</div><div id="conns" class="fact-value">220</div></div>
+    </div>
+    <p id="scale-note" class="footnote">Every extra consumer adds S polling flows on the sensors' radio links, but only one connection to the broker.</p>
+    <button id="scale-live" class="btn" type="button">Use this plant's numbers</button>
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/plant.js') }}"></script>
+{% endblock %}

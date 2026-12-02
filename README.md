@@ -199,7 +199,7 @@ More: [aggregator picks up the new humidity topic](evidence/screenshots/mp4_3_ag
 [the killed sensor's window](evidence/screenshots/mp4_3_sensor_killed.png) ·
 [the new humidity sensor](evidence/screenshots/mp4_3_sensor_new_humidity.png)
 
-## Web dashboard (optional extra, 4.1)
+## Web dashboard (optional extra: all three mini projects)
 
 A browser view of both parts of 4.1. It is one more MQTT subscriber on `factory/#`: it does not
 change the required scripts, and it reuses `config.py` and the Part B functions. It works
@@ -215,11 +215,29 @@ offline, because Chart.js is included in the repository.
   and the Section 4.3 decision matrix.
 - **Screenshots:** `evidence/screenshots/dashboard_*.png`.
 
+The same app has a tab for each of the other two mini projects, so all three can be presented
+from one browser window (`http://localhost:5000/selector` and `/plant`):
+
+- **4.2 Tech Selector:** pick one of the six scenarios or change any input or axis weight; the
+  ranking, the rules that fired, the axis-fit table and the Unit 4 answer update at once. Every
+  score comes from `iot_selector.py`, so the page and the command line always agree.
+- **4.3 Plant Monitor:** a second subscriber with one `plant1/#` subscription. Each topic gets
+  a card the first time it appears (the humidity sensor shows up as **NEW TOPIC**), with its own
+  threshold, ALERT/CLEAR, sensor status from the LWT, and a summary table. A small calculator
+  compares S × C polling flows with S + C MQTT connections. Run it alongside
+  `.\scripts\run_mp4_3_demo.ps1`.
+
+![4.2 Tech Selector: shipping container scenario](evidence/screenshots/dashboard_tech_selector.png)
+
+![4.3 Plant Monitor after the temperature sensor was killed](evidence/screenshots/dashboard_plant_monitor_lwt.png)
+
+More: [Plant Monitor while all four sensors run](evidence/screenshots/dashboard_plant_monitor.png)
+
 ## Tests and CI
 
 ```powershell
-pytest                                   # 82 tests, no broker needed
-$env:RUN_MQTT_INTEGRATION = "1"; pytest  # all 84, adding the 4.1 and 4.3 end-to-end tests
+pytest                                   # 115 tests, no broker needed
+$env:RUN_MQTT_INTEGRATION = "1"; pytest  # all 117, adding the 4.1 and 4.3 end-to-end tests
 ```
 
 ![All tests passing against Mosquitto](evidence/screenshots/tests_full_suite.png)
