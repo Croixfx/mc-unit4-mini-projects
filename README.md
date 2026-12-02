@@ -210,7 +210,7 @@ offline, because Chart.js is included in the repository.
 ```
 
 - **Live Monitor:** sensor ONLINE/OFFLINE with a notification when the LWT arrives, gauge, last
-  60 readings, alerts, event log with RETAINED badges, and the mapping to steps 8–10.
+  60 readings, alerts, and an event log with RETAINED badges.
 - **LPWAN Comparison:** results with pass/fail, formulas, charts, a slider for n, a RedCap toggle,
   and the Section 4.3 decision matrix.
 - **Screenshots:** `evidence/screenshots/dashboard_*.png`.

@@ -195,16 +195,6 @@
       </tr>`).join("");
   }
 
-  function renderSteps(s) {
-    [["step8", s.steps.step8], ["step9", s.steps.step9], ["step10", s.steps.step10]].forEach(([id, done]) => {
-      const li = $(id);
-      li.classList.toggle("done", done);
-      const b = li.querySelector(".step-state");
-      b.className = `badge ${done ? "ok" : "neutral"} step-state`;
-      b.textContent = done ? "observed" : "waiting";
-    });
-  }
-
   function render(s, animate = true) {
     state = s;
     brokerPill(s.broker);
@@ -212,7 +202,6 @@
     renderTemperature(s);
     renderAlerts(s);
     renderEvents(s, animate && !firstRender);
-    renderSteps(s);
     lastSeq = s.seq;
     firstRender = false;
     tickAge();

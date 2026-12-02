@@ -128,7 +128,7 @@
 </section>
 
 <section class="grid">
-  <article class="card span-8">
+  <article class="card span-12">
     <div class="card-head">
       <div>
         <h2 class="card-title">Event log</h2>
@@ -143,38 +143,6 @@
         </tbody>
       </table>
     </div>
-  </article>
-
-  <article class="card span-4">
-    <div class="card-head">
-      <div>
-        <h2 class="card-title">How this demonstrates the brief</h2>
-        <div class="card-sub">Each step turns green once it has been observed on this page</div>
-      </div>
-    </div>
-    <ol class="steps">
-      <li id="step8" class="step">
-        <span class="step-num">8</span>
-        <div>
-          <div class="step-title">Fan-out to many subscribers <span class="badge neutral step-state">waiting</span></div>
-          <div class="step-text">One publish reaches this page, <code>dashboard_subscriber.py</code> and <code>alert_subscriber.py</code> at the same time; only readings above {{ "%.0f"|format(threshold) }}&nbsp;&deg;C raise an alert.</div>
-        </div>
-      </li>
-      <li id="step9" class="step">
-        <span class="step-num">9</span>
-        <div>
-          <div class="step-title">Retained message on a late subscriber <span class="badge neutral step-state">waiting</span></div>
-          <div class="step-text">Opening this page (or <em>Re-request retained</em>) subscribes again; the broker immediately re-sends the last temperature and status, shown with a <span class="badge info">RETAINED</span> badge.</div>
-        </div>
-      </li>
-      <li id="step10" class="step">
-        <span class="step-num">10</span>
-        <div>
-          <div class="step-title">Last Will on ungraceful disconnect <span class="badge neutral step-state">waiting</span></div>
-          <div class="step-text">Run <code>scripts\kill_publisher.ps1</code>: the broker publishes <code>offline</code> on the sensor's behalf and the status turns red.</div>
-        </div>
-      </li>
-    </ol>
   </article>
 </section>
 {% endblock %}
