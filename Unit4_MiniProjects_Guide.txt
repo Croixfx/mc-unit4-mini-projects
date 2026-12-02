@@ -1,0 +1,120 @@
+UNIT 4 MINI PROJECTS 4.1-4.3: REPOSITORY GUIDE
+CE80762 Mobile Communications, Group 3
+Repository: https://github.com/Croixfx/mc-unit4-mini-projects
+==============================================================================
+
+
+1. SHOULD THE REPOSITORY BE PRIVATE?
+------------------------------------------------------------------------------
+It does not have to be, but keep it private until the assignment is graded.
+After that, make it public if you want it on your portfolio.
+
+- Copying risk: while the assignment is open, other groups could copy a public
+  repo, and that can look like you shared your work.
+- Your lecturer can still see it: add them as a collaborator, or submit a zip
+  (GitHub: Code -> Download ZIP).
+- The badge won't show to outsiders: the CI badge in the README is only
+  visible to people who can open the repo.
+- Personal details: the README lists all 8 team members, plus Jean's email in
+  the Maintainers section. If you make it public, check the team is happy with
+  that. You could also remove the email to avoid spam.
+- Nothing private is in the files: the course PDFs are excluded, and there are
+  no keys or passwords.
+
+To make it public later:
+  gh repo edit Croixfx/mc-unit4-mini-projects --visibility public --accept-visibility-change-consequences
+
+
+2. WHAT THE REPOSITORY CONTAINS (ALL 3 PROJECTS)
+------------------------------------------------------------------------------
+4.1  MQTT + LPWAN link budget
+     Code:      part_a_mqtt/, part_b_link_budget/
+     Write-up:  docs/report.md
+     Evidence:  evidence/logs/, evidence/screenshots/, evidence/outputs/
+
+4.2  IoT connectivity technology selector
+     Code:      mp4_2_selector/iot_selector.py
+     Write-up:  mp4_2_selector/METHODOLOGY.md
+     Results:   mp4_2_selector/results.md
+
+4.3  Multi-sensor MQTT monitoring dashboard
+     Code:      mp4_3_dashboard/
+     Write-up:  mp4_3_dashboard/REPORT_pubsub_vs_request_response.md
+     Evidence:  evidence/mp4_3/
+
+
+3. SETUP (ONCE PER MACHINE, WINDOWS POWERSHELL)
+------------------------------------------------------------------------------
+  git clone https://github.com/Croixfx/mc-unit4-mini-projects.git
+  cd mc-unit4-mini-projects
+  python -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  pip install -r requirements.txt
+  winget install EclipseFoundation.Mosquitto
+
+The last line installs the Mosquitto MQTT broker. 4.1 Part A and 4.3 need it.
+
+
+4. HOW TO RUN EACH PROJECT
+------------------------------------------------------------------------------
+4.1 Part A: MQTT (needs the broker)
+
+  .\scripts\run_demo.ps1 -ClearRetained -ClearLogs
+
+  This opens 3 windows: dashboard, alert and sensor.
+
+  - To show the retained message: press Ctrl+C in the Dashboard window, then
+    start it again with:
+      & '.venv\Scripts\python.exe' 'part_a_mqtt\dashboard_subscriber.py'
+    The latest reading and status appear at once, marked [RETAINED].
+  - To show the LWT: run
+      .\scripts\kill_publisher.ps1
+    Both subscriber windows then show OFFLINE.
+
+4.1 Part B: link budget (no broker)
+
+  python part_b_link_budget/link_budget_compare.py --redcap --sweep
+
+  This writes its tables and charts to evidence/outputs/.
+
+4.2 Selector (no broker)
+
+  python mp4_2_selector/iot_selector.py --all
+      All scenarios, ranked with justifications.
+  python mp4_2_selector/iot_selector.py --interactive
+      Type in a new scenario.
+
+4.3 Dashboard (needs the broker)
+
+  .\scripts\run_mp4_3_demo.ps1 -ClearRetained -ClearLogs
+
+  This runs the whole sequence automatically in about a minute:
+    1. The aggregator and 3 sensors start.
+    2. A new humidity sensor joins.
+    3. A late subscriber connects and gets the retained messages.
+    4. The temperature sensor is hard-killed and its LWT fires.
+
+  Add -Hidden -StopAtEnd to run it without windows.
+
+
+5. HOW TO TEST
+------------------------------------------------------------------------------
+All tests:
+
+  pytest
+      81 tests, no broker needed, about 5 seconds.
+
+  $env:RUN_MQTT_INTEGRATION = "1"; pytest
+      All 83 tests, adding the 4.1 and 4.3 end-to-end tests. Needs Mosquitto.
+
+One project at a time:
+
+  pytest tests/test_link_budget.py tests/test_alert_subscriber.py tests/test_web_dashboard.py
+      4.1
+  pytest tests/test_selector.py
+      4.2
+  pytest tests/test_mp4_3.py
+      4.3
+
+GitHub also runs the full suite, including both end-to-end tests, on every
+push. Results are in the repo's Actions tab.

@@ -1,0 +1,10 @@
+
+===== late_subscriber started 2026-12-02 12:31:18.834 =====
+2026-12-02 12:31:18.855 [late_subscriber] joined late, subscribed to plant1/#
+2026-12-02 12:31:18.856 [late_subscriber] [RETAINED] plant1/lineA/temperature = 76.32
+2026-12-02 12:31:18.856 [late_subscriber] [RETAINED] plant1/lineA/temperature/status = online
+2026-12-02 12:31:19.251 [late_subscriber] [LIVE    ] plant1/lineB/temperature = 77.45
+2026-12-02 12:31:20.301 [late_subscriber] [LIVE    ] plant1/lineA/vibration = 5.08
+2026-12-02 12:31:20.868 [late_subscriber] [LIVE    ] plant1/lineB/humidity = 65.82
+2026-12-02 12:31:21.176 [late_subscriber] [LIVE    ] plant1/lineA/temperature = 77.87
+2026-12-02 12:31:21.881 [late_subscriber] done: 2 retained, 4 live messages

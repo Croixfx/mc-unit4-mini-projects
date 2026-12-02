@@ -1,0 +1,17 @@
+
+===== sensor_plant1_lineA_vibration started 2026-12-02 12:30:48.144 =====
+2026-12-02 12:30:48.192 [sensor_plant1_lineA_vibration] connected to localhost:1883 (LWT off, retain off)
+2026-12-02 12:30:48.263 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.28
+2026-12-02 12:30:52.274 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.05
+2026-12-02 12:30:56.276 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.39
+2026-12-02 12:31:00.278 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.58
+2026-12-02 12:31:04.291 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.09
+2026-12-02 12:31:08.293 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 3.04
+2026-12-02 12:31:12.297 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.38
+2026-12-02 12:31:16.299 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.45
+2026-12-02 12:31:20.302 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.08
+2026-12-02 12:31:24.304 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.95
+2026-12-02 12:31:28.307 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 7.42
+2026-12-02 12:31:32.309 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 2.13
+2026-12-02 12:31:36.312 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 4.12
+2026-12-02 12:31:40.315 [sensor_plant1_lineA_vibration] published plant1/lineA/vibration = 5.06

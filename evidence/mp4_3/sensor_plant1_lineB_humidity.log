@@ -1,0 +1,12 @@
+
+===== sensor_plant1_lineB_humidity started 2026-12-02 12:31:08.850 =====
+2026-12-02 12:31:08.861 [sensor_plant1_lineB_humidity] connected to localhost:1883 (LWT off, retain off)
+2026-12-02 12:31:08.863 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 72.76
+2026-12-02 12:31:12.864 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 58.86
+2026-12-02 12:31:16.866 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 62.08
+2026-12-02 12:31:20.869 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 65.82
+2026-12-02 12:31:24.872 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 76.28
+2026-12-02 12:31:28.874 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 62.04
+2026-12-02 12:31:32.876 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 71.44
+2026-12-02 12:31:36.879 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 71.09
+2026-12-02 12:31:40.881 [sensor_plant1_lineB_humidity] published plant1/lineB/humidity = 82.46

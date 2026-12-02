@@ -39,3 +39,6 @@ jobs:
 
       - name: Part B command line (all options, no files written)
         run: python part_b_link_budget/link_budget_compare.py --redcap --sweep --no-save
+
+      - name: Mini Project 4.2 selector (all scenarios)
+        run: python mp4_2_selector/iot_selector.py --all

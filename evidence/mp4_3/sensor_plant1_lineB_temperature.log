@@ -1,0 +1,14 @@
+
+===== sensor_plant1_lineB_temperature started 2026-12-02 12:30:49.207 =====
+2026-12-02 12:30:49.238 [sensor_plant1_lineB_temperature] connected to localhost:1883 (LWT off, retain off)
+2026-12-02 12:30:49.240 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 89.36
+2026-12-02 12:30:54.242 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 70.77
+2026-12-02 12:30:59.244 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 66.76
+2026-12-02 12:31:04.246 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 70.66
+2026-12-02 12:31:09.248 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 89.65
+2026-12-02 12:31:14.250 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 84.71
+2026-12-02 12:31:19.252 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 77.45
+2026-12-02 12:31:24.254 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 78.16
+2026-12-02 12:31:29.255 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 78.74
+2026-12-02 12:31:34.257 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 79.33
+2026-12-02 12:31:39.259 [sensor_plant1_lineB_temperature] published plant1/lineB/temperature = 72.6
