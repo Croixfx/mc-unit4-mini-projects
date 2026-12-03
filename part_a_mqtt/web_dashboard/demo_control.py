@@ -27,7 +27,9 @@ from pathlib import Path
 
 # Runs a script with a stdin watcher: the line "stop" (or the pipe closing because the
 # dashboard went away) raises SIGINT, i.e. exactly Ctrl+C: KeyboardInterrupt in the script,
-# and on Windows it also wakes the script from time.sleep() at once.
+# and it also wakes the script from time.sleep() at once. On Linux/macOS the signal is sent
+# to the main thread itself: raised in the watcher thread it would not wake the main
+# thread's sleep.
 _WRAPPER = (
     "import os, runpy, signal, sys, threading\n"
     "script = sys.argv[1]\n"
@@ -37,7 +39,10 @@ _WRAPPER = (
     "    for line in sys.stdin:\n"
     "        if line.strip() == 'stop':\n"
     "            break\n"
-    "    signal.raise_signal(signal.SIGINT)\n"
+    "    if hasattr(signal, 'pthread_kill'):\n"
+    "        signal.pthread_kill(threading.main_thread().ident, signal.SIGINT)\n"
+    "    else:\n"
+    "        signal.raise_signal(signal.SIGINT)\n"
     "threading.Thread(target=_watch, daemon=True).start()\n"
     "runpy.run_path(script, run_name='__main__')\n"
 )
@@ -180,12 +185,14 @@ class DemoControl:
             r = self._running.get(sid)
             if r is None:
                 raise RuntimeError("not running")
+            if r.stopping:
+                return self.status_of(sid)      # already asked to stop
             r.stopping = "clean"
             try:
                 r.proc.stdin.write("stop\n")
                 r.proc.stdin.flush()
                 r.proc.stdin.close()
-            except OSError:
+            except (OSError, ValueError):
                 pass
         return self.status_of(sid)
 
